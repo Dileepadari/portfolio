@@ -30,3 +30,48 @@ export const projectCategories = [
   "creative coding",
   "game development"
 ];
+
+/**
+ * Does this project belong under `category`?
+ *
+ * It reads `project.category`, which sounds obvious and was not what the page
+ * did. The filter used to ignore the column entirely and instead substring
+ * match the selected tab against every tag and against the description, in
+ * both directions:
+ *
+ *   tag.includes(category) || category.includes(tag) || description.includes(category)
+ *
+ * That is wrong twice over. A project filed under `iot` appeared on the IoT tab
+ * only if some tag or its prose happened to contain the word, so most tabs
+ * looked empty while the data behind them was complete - all 47 projects have a
+ * category. And `category.includes(tag)` matches on any fragment, so a tag of
+ * "ai" pulled a project onto "ai/ml" and the word "backend" anywhere in a
+ * paragraph of description was enough to file it under Backend.
+ *
+ * Exact match on the stored value. The vocabulary above is the only thing that
+ * decides what a category means, which is the point of having it.
+ */
+export function matchesCategory(
+  project: { category?: string | null },
+  category: string
+): boolean {
+  if (category === "all") return true;
+  return (project.category ?? "").toLowerCase() === category.toLowerCase();
+}
+
+/**
+ * The tabs worth rendering: "all", then every category something is filed
+ * under, in the vocabulary's order.
+ *
+ * A tab that can only ever say "no projects found" is noise, and three of them
+ * were showing - extension development, hardware and game development - because
+ * the list is the editor's vocabulary rather than a description of the data.
+ * The editor still offers all of them, so filing the first hardware project
+ * makes its tab appear on its own.
+ */
+export function categoriesInUse(projects: Array<{ category?: string | null }>): string[] {
+  const used = new Set(
+    projects.map((p) => (p.category ?? "").toLowerCase()).filter(Boolean)
+  );
+  return projectCategories.filter((c) => c === "all" || used.has(c));
+}

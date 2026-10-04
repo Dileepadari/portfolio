@@ -43,7 +43,7 @@ import { useAdmin } from "@/hooks/useAdmin";
 import { adminApi } from "@/lib/adminApi";
 import { ThemedImage } from "@/components/ThemedImage";
 import { ProjectEditDialog, ProjectEditForm } from "@/components/ProjectEditDialog";
-import { projectCategories } from "@/lib/projectCategories";
+import { categoriesInUse, matchesCategory } from "@/lib/projectCategories";
 import { Link } from "react-router-dom";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 
@@ -135,14 +135,7 @@ export function Projects() {
                          (selectedFilter === "deployed" && project.live_url) ||
                          (selectedFilter === project.language);
     
-    const matchesCategory = selectedCategory === "all" ||
-                           (project.tags && project.tags.some(tag => 
-                             tag.toLowerCase().includes(selectedCategory.toLowerCase()) ||
-                             selectedCategory.toLowerCase().includes(tag.toLowerCase())
-                           )) ||
-                           project.description.toLowerCase().includes(selectedCategory.toLowerCase());
-    
-    return matchesSearch && matchesFilter && matchesCategory;
+    return matchesSearch && matchesFilter && matchesCategory(project, selectedCategory);
   }).sort((a, b) => {
     switch (sortBy) {
       case "name":
@@ -262,7 +255,12 @@ export function Projects() {
             <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="w-full">
               <div className="overflow-x-auto md:scrollbar-hide">
                 <TabsList className="inline-flex h-auto p-1 bg-muted/50 w-full sm:min-w-full justify-start">
-                  {projectCategories.map((category) => (
+                  {/*
+                    Only the categories something is actually filed under. The
+                    full vocabulary stays in the editor; rendering all of it
+                    here showed three tabs that could only ever be empty.
+                  */}
+                  {categoriesInUse(projects).map((category) => (
                     <TabsTrigger 
                       key={category} 
                       value={category}
