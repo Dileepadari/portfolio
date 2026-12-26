@@ -8,6 +8,7 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2, type LucideIcon } from "lucide-react";
 import { ImageUploadField } from "@/components/ImageUploadField";
+import { Pick } from "@/components/Pick";
 import { useOwner } from "@/hooks/useOwner";
 
 export type Values = Record<string, string | boolean>;
@@ -109,9 +110,7 @@ function EditForm({ fields, values, onSave, onClose, onRemove }: FormProps) {
               {f.kind === "long" ? (
                 <textarea id={fid} rows={f.rows ?? 3} value={text} autoFocus={i === 0} onChange={(e) => set(f.key, e.target.value)} />
               ) : f.kind === "pick" ? (
-                <select id={fid} value={text} onChange={(e) => set(f.key, e.target.value)}>
-                  {f.options?.map((o) => <option key={o}>{o}</option>)}
-                </select>
+                <Pick id={fid} value={text} onChange={(x) => set(f.key, x)} options={(f.options ?? []).map((o) => [o, o] as const)} />
               ) : (
                 <input id={fid} type={f.kind === "date" ? "date" : "text"} value={text} autoFocus={i === 0} onChange={(e) => set(f.key, e.target.value)} />
               )}

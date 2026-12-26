@@ -281,6 +281,13 @@ other own source file carries a module docblock, per [docs/COMMENT_STYLE.md](./d
 
 Every route except `/` is code-split, which is what keeps the entry bundle inside the CI tripwire.
 
+In the menu, Projects, Writing and Contact always open their pages. Experience, Skills and Education
+have no page of their own, so they go to that section of the home page from anywhere.
+
+Each page carries the theme of its section on the home page: squared paper for projects, a front page
+for writing, the envelope for contact. Wherever only part of something is shown, the way to the rest
+is a `GoLink` or `GoButton` (`src/components/GoLink.tsx`), never a plain text link.
+
 ## Theming
 
 Light, dark and system, cycled by the toggle in the header, starting in light. The choice is stored
@@ -291,8 +298,8 @@ possibly `"system"`) and `resolvedTheme` (what is actually on screen).
 `"dark"`/`"light"` silently fails for every visitor on the default.
 
 The colours are fixed: the violet is the one in the logo. `src/index.css` holds the tokens the
-shadcn components read, and `src/home.css` holds the `--pf-*` variables for the home page, the menu
-and the owner's bar, each set once for light and once for dark. There used to be a palette picker in
+shadcn components read, and `src/home.css` holds the `--pf-*` variables and `pf-*` classes for every
+page, the menu and the owner's bar, each colour set once for light and once for dark. There used to be a palette picker in
 the header. It recoloured only some of the page, so it was removed with the redesign.
 
 ## The home page

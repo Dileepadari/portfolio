@@ -10,6 +10,8 @@
 import { Suspense, lazy, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, MailCheck, MailPlus, Pencil, PenLine, Star, StarOff } from "lucide-react";
+import { GoButton, GoLink } from "@/components/GoLink";
+import { Pick } from "@/components/Pick";
 import { AddNew, Editable, IconButton, type Field, type Values } from "./Editable";
 import { Clamp } from "./Clamp";
 import { BLADES, DRAWINGS, GRASS, GROUND, ROSETTE, groundEdge } from "./drawings";
@@ -148,9 +150,7 @@ export function ExperienceSection() {
       ))}
       {!editing && rows.length > SHOWN_JOBS + 1 && (
         <div className="pf-dig">
-          <button type="button" className="pf-btn" aria-expanded={all} onClick={() => setAll(!all)}>
-            {all ? "Show fewer layers" : `Dig deeper, ${rows.length - SHOWN_JOBS} more`}
-          </button>
+          <GoButton open={all} onClick={() => setAll(!all)}>{all ? "Show fewer layers" : `Dig deeper, ${rows.length - SHOWN_JOBS} more jobs`}</GoButton>
         </div>
       )}
     </Section>
@@ -296,7 +296,7 @@ export function ProjectsSection({ drawings, saveDrawings }: { drawings: Record<s
   return (
     <Section
       id="projects" title="Projects" className="pf-projects"
-      intro={shown.length > 0 && <>A few drawings from the set, and room for the next one. <Link to="/projects">See all {from.data.length}</Link></>}
+      intro={shown.length > 0 && "A few drawings from the set, and room for the next one."}
       tools={<AddNew label="Add a drawing" fields={PROJECT_FIELDS} onSave={(v) => save.insert(
         { title: str(v, "title"), slug: slugFrom(str(v, "title")), description: str(v, "description"), language: orNull(str(v, "language")), featured: true },
         `${str(v, "title")} is added. Press Edit for its pictures and full story.`)} />}
@@ -320,11 +320,8 @@ export function ProjectsSection({ drawings, saveDrawings }: { drawings: Record<s
                       <IconButton icon={ArrowLeft} label={`Move ${p.title} back`} disabled={!before || before.featured !== p.featured} onClick={act(() => save.move(at(p), at(before), `${p.title} moved back.`))} />
                       <IconButton icon={ArrowRight} label={`Move ${p.title} forward`} disabled={!after || after.featured !== p.featured} onClick={act(() => save.move(at(p), at(after), `${p.title} moved forward.`))} />
                       <IconButton icon={p.featured ? StarOff : Star} label={p.featured ? `Stop featuring ${p.title}` : `Feature ${p.title}`} onClick={act(() => save.update(p, { featured: !p.featured }, p.featured ? `${p.title} is no longer featured.` : `${p.title} is featured.`))} />
-                      <label className="pf-pick"><span className="sr-only">Drawing for {p.title}</span>
-                        <select value={pic} title="Drawing" onChange={(e) => act(() => saveDrawings({ ...drawings, [p.id]: e.target.value }, `${p.title} has a new drawing.`))()}>
-                          {DRAWING_NAMES.map((d) => <option key={d}>{d}</option>)}
-                        </select>
-                      </label>
+                      <Pick className="pf-pick" label={`Drawing for ${p.title}`} value={pic} options={DRAWING_NAMES.map((d) => [d, d] as const)}
+                        onChange={(d) => act(() => saveDrawings({ ...drawings, [p.id]: d }, `${p.title} has a new drawing.`))()} />
                     </div>
                   )}
                 </div>
@@ -337,6 +334,7 @@ export function ProjectsSection({ drawings, saveDrawings }: { drawings: Record<s
           </div>
         </div>
       )}
+      {from.data.length > 0 && <div className="pf-wrap pf-go-row"><GoLink to="/projects">See all {from.data.length} projects</GoLink></div>}
       {editingId && (
         <Suspense fallback={null}>
           <ProjectEditDialog projectId={editingId} open onOpenChange={(o) => { if (!o) setEditingId(null); }} onSaved={() => { void from.refetch(); }} />
@@ -524,7 +522,7 @@ export function AchievementsSection() {
             })}
           </div>
           {!editing && rows.length > SHOWN_WINS && (
-            <div className="pf-more"><button type="button" className="pf-btn" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "Show fewer" : `See all ${rows.length}`}</button></div>
+            <div className="pf-go-row"><GoButton open={all} onClick={() => setAll(!all)}>{all ? "Show fewer" : `See all ${rows.length} achievements`}</GoButton></div>
           )}
         </div>
       )}
@@ -541,11 +539,11 @@ const POST_FIELDS: Field[] = [
   { key: "published", label: "Visitors can see it", kind: "check" },
 ];
 
-function Article({ post, big, children }: { post: BlogPost; big?: boolean; children?: ReactNode }) {
+export function Article({ post, big, heading: Heading = "h3", children }: { post: BlogPost; big?: boolean; heading?: "h2" | "h3"; children?: ReactNode }) {
   const title = plainText(post.title);
   const inside = (
     <>
-      <h3 className={big ? "pf-lead-title" : undefined}>{title}</h3>
+      <Heading className={big ? "pf-lead-title" : "pf-post-title"}>{title}</Heading>
       {post.excerpt && <p className="pf-clamp-3">{plainText(post.excerpt)}</p>}
       <b className="pf-made">{[sourceName(post.external_link), monthYear(post.created_at)].filter(Boolean).join(", ")}{!post.published && " (draft, only you see this)"}</b>
     </>
@@ -589,7 +587,7 @@ export function WritingSection({ author }: { author: string }) {
             {rest.length > 0 && <div className="pf-column">{rest.map((p) => <Article key={p.id} post={p}>{tools(p)}</Article>)}</div>}
           </div>
         )}
-        {rows.length > SHOWN_POSTS && <p className="pf-more"><Link to="/blog">See all {rows.length} articles</Link></p>}
+        {rows.length > 0 && <div className="pf-go-row"><GoLink to="/blog">{rows.length > SHOWN_POSTS ? `See all ${rows.length} articles` : "Open the writing page"}</GoLink></div>}
       </div>
     </section>
   );
@@ -609,6 +607,21 @@ const LETTER_FIELDS: Field[] = [
 ];
 const SOCIAL = [["linkedin", "LinkedIn"], ["github", "GitHub"], ["medium", "Medium"], ["codeforces", "Codeforces"], ["instagram", "Instagram"], ["youtube", "YouTube"], ["twitter", "Twitter"]] as const;
 
+/** Every way to reach Dileep, for the foot of a letter. */
+export function AddressLines({ info }: { info: PersonalInfo }) {
+  return (
+    <>
+      {info.email && <a href={`mailto:${info.email}`}>{info.email}</a>}
+      {dialHref(info.phone) && <a href={dialHref(info.phone)}>{info.phone}</a>}
+      {info.website && !isOwnSite(info.website) && <a href={info.website} target="_blank" rel="noopener noreferrer">{info.website.replace(/^https?:\/\/|\/$/g, "")}</a>}
+      {info.location && <span>{info.location}</span>}
+      <span className="pf-social">
+        {SOCIAL.filter(([k]) => /^https?:\/\//.test(info[k] ?? "")).map(([k, label]) => <a key={k} href={info[k]} target="_blank" rel="noopener noreferrer">{label}</a>)}
+      </span>
+    </>
+  );
+}
+
 function Inbox() {
   const { data, loading, error, updateMessage } = useContactMessages();
   const { done } = useOwner();
@@ -624,7 +637,7 @@ function Inbox() {
             onClick={() => { updateMessage(m.id, { status: m.status === "unread" ? "read" : "unread" }).catch((e: Error) => done(e.message)); }} />
         </div>
       ))}
-      <Link to="/contact">Open all letters and requests</Link>
+      <GoLink to="/contact">Open all letters and requests</GoLink>
     </div>
   );
 }
@@ -639,7 +652,7 @@ export function LetterSection({ info, text, saveInfo, saveText }: {
   return (
     <section id="contact" className="pf-section pf-contact" aria-labelledby="contact-title">
       <div className="pf-wrap">
-        <div className="pf-envelope">
+        <div className="pf-envelope pf-home-letter">
           <div className="pf-envelope-inside">
             <div className="pf-envelope-text">
               <h2 id="contact-title">{text.letterTitle}</h2>
@@ -650,13 +663,7 @@ export function LetterSection({ info, text, saveInfo, saveText }: {
             </div>
             <div className="pf-stamp"><img src={logoMark} alt="" /></div>
             <address className="pf-address">
-              {info.email && <a href={`mailto:${info.email}`}>{info.email}</a>}
-              {dialHref(info.phone) && <a href={dialHref(info.phone)}>{info.phone}</a>}
-              {info.website && !isOwnSite(info.website) && <a href={info.website} target="_blank" rel="noopener noreferrer">{info.website.replace(/^https?:\/\/|\/$/g, "")}</a>}
-              {info.location && <span>{info.location}</span>}
-              <span className="pf-social">
-                {SOCIAL.filter(([k]) => /^https?:\/\//.test(info[k] ?? "")).map(([k, label]) => <a key={k} href={info[k]} target="_blank" rel="noopener noreferrer">{label}</a>)}
-              </span>
+              <AddressLines info={info} />
               <Editable name="contact details" fields={CONTACT_FIELDS} values={contact}
                 onSave={(v) => saveInfo(Object.fromEntries(CONTACT_FIELDS.map((f) => [f.key, orNull(str(v, f.key))])) as Partial<PersonalInfo>, "Contact details are saved.")} />
             </address>

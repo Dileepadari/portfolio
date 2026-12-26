@@ -1,75 +1,39 @@
 /**
- * The project showcase page: /projects/:slug
+ * One project: /projects/:slug
  *
- * Two halves, deliberately separated.
- *
- * The upper half is for someone deciding whether this project is interesting:
- * what it is, why it exists, what it does, what it looks like. The lower half
- * is for someone who has decided it is, and now wants to build or read it.
- * A visitor should be able to stop at the divider and have lost nothing.
+ * Two halves, deliberately separated. The upper half is for someone deciding
+ * whether this project is interesting. The lower half is for someone who has
+ * decided it is, and now wants to build or read it.
  *
  * **Every section is conditional on its own content.** A project with only a
  * title and a description renders a title and a description, not a page of
- * empty headings. That is why there is no placeholder copy anywhere below.
+ * empty headings.
+ *
+ * @module projects
  */
 
-import { useMemo, useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import {
-  ArrowLeft,
-  BookOpen,
-  Boxes,
-  ExternalLink,
-  Github,
-  GitFork,
-  Images,
-  Layers,
-  Lightbulb,
-  PlayCircle,
-  Rocket,
-  Star,
-  Terminal,
-  Pencil,
-  Wrench,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { ArrowLeft, Pencil } from "lucide-react";
+import { GoButton, GoLink } from "@/components/GoLink";
 import { LazyMarkdown } from "@/components/LazyMarkdown";
+import { ProjectEditDialog } from "@/components/ProjectEditDialog";
 import { ProjectGallery } from "@/components/ProjectGallery";
 import { ThemedImage } from "@/components/ThemedImage";
+import { IconButton } from "@/components/home/Editable";
 import { ProjectDetailSkeleton } from "@/components/skeletons/pages";
-import { ProjectEditDialog } from "@/components/ProjectEditDialog";
-import { useAdmin } from "@/hooks/useAdmin";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
-import { useProject, type Project } from "@/hooks/usePortfolioData";
-import { cn, sanitizeHtml } from "@/lib/utils";
+import { useOwner } from "@/hooks/useOwner";
+import { useProject } from "@/hooks/usePortfolioData";
+import { plainText } from "@/lib/homeContent";
+import { categoryLabel } from "@/lib/projectCategories";
 
-/** A heading plus its content, rendered only when `children` is worth showing. */
-function Section({
-  id,
-  title,
-  icon: Icon,
-  description,
-  children,
-}: {
-  id: string;
-  title: string;
-  icon: React.ComponentType<{ className?: string }>;
-  description?: string;
-  children: React.ReactNode;
-}) {
+/** The heading on the left, its content on the right. */
+function Part({ title, note, wide, children }: { title: string; note?: string; wide?: boolean; children: ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-24 space-y-4">
-      <div className="space-y-1">
-        <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight sm:text-2xl">
-          <Icon className="h-5 w-5 text-primary" />
-          {title}
-        </h2>
-        {description && <p className="text-sm text-muted-foreground">{description}</p>}
-      </div>
-      {children}
+    <section className={`pf-part ${wide ? "pf-part-wide" : ""}`}>
+      <div><h2>{title}</h2>{note && <p>{note}</p>}</div>
+      <div className="pf-part-body">{children}</div>
     </section>
   );
 }
@@ -79,50 +43,21 @@ function hasItems<T>(value: T[] | undefined | null): value is T[] {
   return Array.isArray(value) && value.length > 0;
 }
 
+/** Features are plain text, except that `words like these` are code. */
+const withCode = (text: string) => text.split(/`([^`]+)`/).map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
+
 /** For comparing two pieces of prose that differ only in wrapping. */
-function normalise(value: string | undefined | null): string {
-  return (value ?? "").replace(/\s+/g, " ").trim().toLowerCase();
-}
+const normalise = (value: string | undefined | null) => (value ?? "").replace(/\s+/g, " ").trim().toLowerCase();
 
 /** True when a text column has something other than whitespace in it. */
-function hasText(value: string | undefined | null): value is string {
-  return typeof value === "string" && value.trim().length > 0;
-}
-
-function LinkButtons({ project }: { project: Project }) {
-  const links = [
-    { href: project.live_url, label: "Live site", icon: ExternalLink, primary: true },
-    { href: project.demo_url, label: "Demo", icon: PlayCircle },
-    { href: project.github_url, label: "Source", icon: Github },
-    { href: project.docs_url, label: "Docs", icon: BookOpen },
-  ].filter((link) => hasText(link.href));
-
-  if (links.length === 0) return null;
-
-  return (
-    <div className="flex flex-wrap gap-2">
-      {links.map(({ href, label, icon: Icon, primary }) => (
-        <Button
-          key={label}
-          asChild
-          size="sm"
-          variant={primary ? "default" : "outline"}
-        >
-          <a href={href} target="_blank" rel="noreferrer noopener">
-            <Icon className="mr-2 h-4 w-4" />
-            {label}
-          </a>
-        </Button>
-      ))}
-    </div>
-  );
-}
+const hasText = (value: string | undefined | null): value is string => typeof value === "string" && value.trim().length > 0;
 
 export function ProjectDetail() {
   const { slug } = useParams<{ slug: string }>();
   const { data: project, loading, notFound, refetch } = useProject(slug);
-  const { isAdmin } = useAdmin();
-  const [editing, setEditing] = useState(false);
+  const { editing } = useOwner();
+  const [open, setOpen] = useState(false);
+  const [readme, setReadme] = useState(false);
 
   // A link to a project should preview as that project, not as the site.
   useDocumentMeta(
@@ -130,337 +65,126 @@ export function ProjectDetail() {
     project?.tagline || project?.description
   );
 
-  // Computed once so the render below stays a straight list of conditionals.
-  const shown = useMemo(() => {
-    if (!project) return null;
-    return {
-      metrics: hasItems(project.metrics),
-      overview: hasText(project.overview),
-      problem: hasText(project.problem),
-      features: hasItems(project.features),
-      gallery: hasItems(project.images),
-      techStack: hasItems(project.tech_stack),
-      architecture: hasText(project.architecture),
-      gettingStarted: hasText(project.getting_started),
-      readme: hasText(project.readme),
-      repoStats:
-        typeof project.stars === "number" ||
-        typeof project.forks === "number" ||
-        hasText(project.language),
-    };
-  }, [project]);
-
   if (loading) return <ProjectDetailSkeleton />;
 
-  if (notFound || !project || !shown) {
+  if (notFound || !project) {
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center px-4 text-center">
-        <h1 className="text-2xl font-semibold">That project does not exist</h1>
-        <p className="mt-2 text-muted-foreground">
-          It may have been renamed. The full list is one click away.
-        </p>
-        <Button asChild className="mt-6">
-          <Link to="/projects">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            All projects
-          </Link>
-        </Button>
-      </div>
+      <main className="pf pf-projects pf-fill">
+        <div className="pf-wrap pf-page">
+          <div className="pf-page-head"><div><h1>That project does not exist</h1><p>It may have been renamed. The full list is one press away.</p></div></div>
+          <GoLink to="/projects">All projects</GoLink>
+        </div>
+      </main>
     );
   }
 
-  const hasDeveloperHalf =
-    shown.techStack || shown.architecture || shown.gettingStarted || shown.readme;
+  const links = ([
+    [project.live_url, "Live site"], [project.demo_url, "Demo"], [project.github_url, "Source"], [project.docs_url, "Docs"],
+  ] as const).filter(([href]) => hasText(href));
+
+  const block = ([
+    ["Role", project.project_role || (project.is_contributed ? "Contributor" : null)],
+    ["When", project.timeline],
+    ["Kind", hasText(project.category) ? categoryLabel(project.category) : null],
+    ["Made with", project.language],
+    ["State", project.status],
+    ["Stars", project.stars ? String(project.stars) : null],
+    ["Forks", project.forks ? String(project.forks) : null],
+  ] as const).filter(([, value]) => hasText(value));
+
+  const cover = hasText(project.hero_url) || hasText(project.hero_url_light);
+  const forDevelopers = hasItems(project.tech_stack) || hasText(project.architecture) || hasText(project.getting_started) || hasText(project.readme);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      {/* ---------------------------------------------------------------- */}
-      {/* Hero.                                                             */}
-      {/*                                                                   */}
-      <div className="pf-wrap pf-page space-y-12">
-        <Button asChild variant="ghost" size="sm" className="-ml-2">
-          <Link to="/projects">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            All projects
-          </Link>
-        </Button>
-
-        <header className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            {hasText(project.status) && <Badge>{project.status}</Badge>}
-            {hasText(project.category) && (
-              <Badge variant="secondary">{project.category}</Badge>
-            )}
-            {project.featured && (
-              <Badge variant="outline" className="border-pf-gold/40 text-pf-gold">
-                <Star className="mr-1 h-3 w-3 fill-current" />
-                Featured
-              </Badge>
-            )}
-            {project.is_contributed && <Badge variant="outline">Contribution</Badge>}
-          </div>
-
-          <h1
-            className="text-3xl font-bold tracking-tight sm:text-4xl"
-            dangerouslySetInnerHTML={{ __html: sanitizeHtml(project.title) }}
-          />
-
-          {/* The cover sits in the page body, directly under the title, rather
-              than as a full-bleed band above it. It used to be the latter,
-              with a blurred scaled copy of itself filling the band behind the
-              contained image - which made any aspect ratio read as a banner,
-              but also put a large decorative surface between the reader and
-              the first line of text.
-
-              Here it is just the picture: contained so nothing is cropped,
-              with a border and a neutral surface behind the letterboxing. A
-              square logo and a tall screenshot both sit inside it without a
-              blurred backdrop doing the work.
-
-              Eager, because it is still the one image above the fold. */}
-          {(hasText(project.hero_url) || hasText(project.hero_url_light)) && (
-            <div className="overflow-hidden rounded-lg border border-border bg-muted/30">
-              <ThemedImage
-                dark={project.hero_url}
-                light={project.hero_url_light}
-                alt={`${project.title} cover`}
-                eager
-                className="mx-auto max-h-[22rem] w-auto max-w-full object-contain"
-              />
-            </div>
-          )}
-
-          {hasText(project.tagline) && (
-            <p className="text-lg text-muted-foreground sm:text-xl">{project.tagline}</p>
-          )}
-
-          {/* The tagline is often lifted from the README's own one-line summary,
-              which is sometimes the description verbatim. Printing both puts
-              the same sentence on the page twice. */}
-          {normalise(project.description) !== normalise(project.tagline) && (
-            <p className="max-w-3xl text-muted-foreground">{project.description}</p>
-          )}
-
-          <div className="flex flex-wrap items-center gap-2">
-            <LinkButtons project={project} />
-            {/* The page you are reading is where you notice it is wrong, so the
-                editor opens here rather than back on the project grid. */}
-            {isAdmin && (
-              <Button type="button" size="sm" variant="outline" onClick={() => setEditing(true)}>
-                <Pencil className="mr-2 h-4 w-4" />
-                Edit
-              </Button>
-            )}
-          </div>
-
-          {(hasText(project.project_role) || hasText(project.timeline)) && (
-            <dl className="flex flex-wrap gap-x-8 gap-y-2 pt-2 text-sm">
-              {hasText(project.project_role) && (
-                <div>
-                  <dt className="text-muted-foreground">Role</dt>
-                  <dd className="font-medium">{project.project_role}</dd>
-                </div>
-              )}
-              {hasText(project.timeline) && (
-                <div>
-                  <dt className="text-muted-foreground">Timeline</dt>
-                  <dd className="font-medium">{project.timeline}</dd>
-                </div>
-              )}
-            </dl>
-          )}
-        </header>
-
-        {shown.metrics && (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {project.metrics!.map((metric) => (
-              <Card key={metric.label} className="border-border">
-                <CardContent className="p-4">
-                  {/* These are usually short numbers, but the value is free
-                      text and sometimes carries a phrase. Shrinking the type
-                      past a threshold keeps a long one inside its tile instead
-                      of pushing the row out of shape. */}
-                  <div
-                    className={cn(
-                      "font-semibold",
-                      metric.value.length > 10 ? "text-base leading-snug" : "text-2xl tabular-nums"
-                    )}
-                  >
-                    {metric.value}
-                  </div>
-                  <div className="mt-0.5 text-xs uppercase tracking-wide text-muted-foreground">
-                    {metric.label}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        )}
-
-        {shown.overview && (
-          <Section id="overview" title="Overview" icon={Layers}>
-            <LazyMarkdown>{project.overview!}</LazyMarkdown>
-          </Section>
-        )}
-
-        {shown.problem && (
-          <Section
-            id="problem"
-            title="The problem"
-            icon={Lightbulb}
-            description="Why this exists"
-          >
-            <LazyMarkdown>{project.problem!}</LazyMarkdown>
-          </Section>
-        )}
-
-        {shown.features && (
-          <Section id="features" title="What it does" icon={Rocket}>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {project.features!.map((feature) => (
-                <Card key={feature.title} className="border-border">
-                  <CardContent className="space-y-1.5 p-5">
-                    <h3 className="font-medium">{feature.title}</h3>
-                    {hasText(feature.description) && (
-                      <p className="text-sm text-muted-foreground">{feature.description}</p>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </Section>
-        )}
-
-        {shown.gallery && (
-          <Section
-            id="gallery"
-            title="Screenshots"
-            icon={Images}
-            description="Click any image to open it full size"
-          >
-            <ProjectGallery
-              images={project.images}
-              imagesLight={project.images_light}
-              title={project.title}
-            />
-          </Section>
-        )}
-
-        {hasItems(project.tags) && (
-          <div className="flex flex-wrap gap-2">
-            {project.tags!.map((tag) => (
-              <Badge key={tag} variant="secondary" className="font-normal">
-                {tag}
-              </Badge>
-            ))}
-          </div>
-        )}
-
-        {/* -------------------------------------------------------------- */}
-        {/* Everything below is for building or reading the thing, not for  */}
-        {/* deciding whether to care about it. The divider is the point at  */}
-        {/* which a non-technical reader can stop.                          */}
-        {/* -------------------------------------------------------------- */}
-        {hasDeveloperHalf && (
-          <>
-            <div className="space-y-3 pt-4">
-              <Separator />
-              <div className="flex items-center gap-2 text-sm font-medium uppercase tracking-wider text-muted-foreground">
-                <Wrench className="h-4 w-4" />
-                For developers
+    <main className="pf">
+      <header className="pf-projects">
+        <div className="pf-wrap pf-page">
+          <Link className="pf-back" to="/projects"><ArrowLeft aria-hidden="true" />All projects</Link>
+          <div className={`pf-plan ${cover ? "pf-plan-pic" : ""}`}>
+            <div className="pf-plan-text">
+              <div className="pf-title-row">
+                <h1>{plainText(project.title)}</h1>
+                {/* The page you are reading is where you notice it is wrong. */}
+                {editing && <IconButton icon={Pencil} solid label={`Edit ${project.title}`} onClick={() => setOpen(true)} />}
               </div>
-            </div>
-
-            {shown.repoStats && (
-              <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-                {typeof project.stars === "number" && (
-                  <span className="flex items-center gap-1.5">
-                    <Star className="h-4 w-4" />
-                    {project.stars} stars
-                  </span>
-                )}
-                {typeof project.forks === "number" && (
-                  <span className="flex items-center gap-1.5">
-                    <GitFork className="h-4 w-4" />
-                    {project.forks} forks
-                  </span>
-                )}
-                {hasText(project.language) && (
-                  <span className="flex items-center gap-1.5">
-                    <span
-                      className="inline-block h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: project.language_color || "currentColor" }}
-                    />
-                    {project.language}
-                  </span>
-                )}
-              </div>
-            )}
-
-            {shown.techStack && (
-              <Section id="stack" title="Tech stack" icon={Boxes}>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {project.tech_stack!.map((tech) => (
-                    <div
-                      key={tech.name}
-                      className="rounded-lg border border-border px-4 py-3"
-                    >
-                      <div className="font-medium">{tech.name}</div>
-                      {hasText(tech.role) && (
-                        <div className="text-sm text-muted-foreground">{tech.role}</div>
-                      )}
-                    </div>
+              {hasText(project.tagline) && <p className="pf-plan-line">{project.tagline}</p>}
+              {/* The tagline is sometimes the description word for word. */}
+              {normalise(project.description) !== normalise(project.tagline) && <p>{plainText(project.description)}</p>}
+              {links.length > 0 && (
+                <div className="pf-plan-links">
+                  {links.map(([href, label], i) => (
+                    <a key={label} className={i === 0 ? "pf-cta" : "pf-btn"} href={href} target="_blank" rel="noopener noreferrer">{label}</a>
                   ))}
                 </div>
-              </Section>
+              )}
+            </div>
+            {cover && (
+              <div className="pf-plan-cover">
+                <ThemedImage dark={project.hero_url} light={project.hero_url_light} alt={`${plainText(project.title)} cover`} eager />
+              </div>
             )}
+            {block.length > 0 && (
+              <dl className="pf-title-block">
+                {block.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+              </dl>
+            )}
+          </div>
+        </div>
+      </header>
 
-            {shown.architecture && (
-              <Section id="architecture" title="Architecture" icon={Layers}>
-                <LazyMarkdown>{project.architecture!}</LazyMarkdown>
-              </Section>
-            )}
-
-            {shown.gettingStarted && (
-              <Section id="getting-started" title="Getting started" icon={Terminal}>
-                <LazyMarkdown>{project.getting_started!}</LazyMarkdown>
-              </Section>
-            )}
-
-            {shown.readme && (
-              <Section
-                id="readme"
-                title="README"
-                icon={BookOpen}
-                description="The project's own documentation, in full"
-              >
-                <Card className="border-border">
-                  {/* `content-visibility: auto` lets the browser skip layout and
-                      paint for this subtree until it is near the viewport. The
-                      README is the longest thing on the page and is always at
-                      the bottom, so on most visits it is never rendered at all.
-                      `contain-intrinsic-size` gives the scrollbar a plausible
-                      height in the meantime, so it does not jump on scroll. */}
-                  <CardContent
-                    className="p-5 sm:p-7"
-                    style={{ contentVisibility: "auto", containIntrinsicSize: "auto 1200px" }}
-                  >
-                    <LazyMarkdown>{project.readme!}</LazyMarkdown>
-                  </CardContent>
-                </Card>
-              </Section>
-            )}
-          </>
+      <div className="pf-wrap pf-parts">
+        {hasItems(project.metrics) && (
+          <dl className="pf-numbers">
+            {project.metrics.map((m) => (
+              <div key={m.label}><dt>{m.label}</dt><dd className={m.value.length > 10 ? "pf-number-long" : undefined}>{m.value}</dd></div>
+            ))}
+          </dl>
         )}
+        {hasText(project.overview) && <Part title="Overview"><LazyMarkdown>{project.overview}</LazyMarkdown></Part>}
+        {hasText(project.problem) && <Part title="The problem" note="Why this exists"><LazyMarkdown>{project.problem}</LazyMarkdown></Part>}
+        {hasItems(project.features) && (
+          <Part title="What it does" wide>
+            <div className="pf-features">
+              {project.features.map((f) => <article key={f.title}><h3>{f.title}</h3>{hasText(f.description) && <p>{withCode(f.description)}</p>}</article>)}
+            </div>
+          </Part>
+        )}
+        {hasItems(project.images) && (
+          <Part title="Screenshots" note="Press one to see it full size" wide>
+            <ProjectGallery images={project.images} imagesLight={project.images_light} title={plainText(project.title)} />
+          </Part>
+        )}
+        {hasItems(project.tags) && !forDevelopers && <p className="pf-tags">{project.tags.join(", ")}</p>}
       </div>
 
-      <ProjectEditDialog
-        projectId={project.id}
-        open={editing}
-        onOpenChange={setEditing}
-        onSaved={refetch}
-      />
-    </div>
+      {forDevelopers && (
+        <div className="pf-developers">
+          <div className="pf-wrap pf-parts">
+            <p className="pf-lead-line">For developers</p>
+            {hasItems(project.tech_stack) && (
+              <Part title="Tech stack" wide>
+                <dl className="pf-stack">
+                  {project.tech_stack.map((t) => <div key={t.name}><dt>{t.name}</dt>{hasText(t.role) && <dd>{t.role}</dd>}</div>)}
+                </dl>
+                {hasItems(project.tags) && <p className="pf-tags">Also: {project.tags.join(", ")}</p>}
+              </Part>
+            )}
+            {hasText(project.architecture) && <Part title="Architecture"><LazyMarkdown>{project.architecture}</LazyMarkdown></Part>}
+            {hasText(project.getting_started) && <Part title="Getting started"><LazyMarkdown>{project.getting_started}</LazyMarkdown></Part>}
+            {hasText(project.readme) && (
+              // The longest thing on the page by far, so it waits to be asked for.
+              <Part title="README" note="The project's own notes, in full">
+                {readme && <div className="pf-readme"><LazyMarkdown>{project.readme}</LazyMarkdown></div>}
+                <GoButton open={readme} onClick={() => setReadme(!readme)}>{readme ? "Close the README" : "Read the README"}</GoButton>
+              </Part>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div className="pf-wrap pf-page-end"><GoLink to="/projects">See all projects</GoLink></div>
+      <ProjectEditDialog projectId={project.id} open={open} onOpenChange={setOpen} onSaved={refetch} />
+    </main>
   );
 }
 

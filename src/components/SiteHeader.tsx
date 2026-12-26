@@ -37,17 +37,17 @@ export function OwnerBar() {
   const { settings } = useSiteSettings();
   const { pathname } = useLocation();
   if (!isAdmin || !user) return null;
-  const home = pathname === "/";
+  const canEdit = pathname !== "/settings";
   const apps = settings.admin_quick_links ?? [];
-  const text = note || (home ? "Press a pencil to change something." : "");
+  const text = note || (canEdit ? "Press a pencil to change something." : "");
   return (
     <div className="pf-owner">
       <div className="pf-wrap">
         <span className="pf-owner-who"><img src={logoMark} alt="" /><b title={`Signed in as ${user.username}`}><span className="max-[759px]:sr-only">Signed in as </span>{user.username}</b></span>
-        <span role="status" className="pf-owner-note">{home && asVisitor ? "This is what everyone else sees." : text}</span>
+        <span role="status" className="pf-owner-note">{canEdit && asVisitor ? "This is what everyone else sees." : text}</span>
         <span className="pf-owner-acts">
-          {home && undo && !asVisitor && <IconButton icon={Undo2} label="Undo the last change" onClick={() => void undo()} />}
-          {home && <IconButton icon={asVisitor ? Pencil : Eye} label={asVisitor ? "Back to editing" : "See it as a visitor"} onClick={() => setAsVisitor(!asVisitor)} />}
+          {canEdit && undo && !asVisitor && <IconButton icon={Undo2} label="Undo the last change" onClick={() => void undo()} />}
+          {canEdit && <IconButton icon={asVisitor ? Pencil : Eye} label={asVisitor ? "Back to editing" : "See it as a visitor"} onClick={() => setAsVisitor(!asVisitor)} />}
           {apps.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -76,12 +76,11 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   useEffect(() => { setOpen(false); }, [key]);
 
-  // On the home page the menu walks down the page; elsewhere it opens pages.
-  const to = (label: string, path: string) => (pathname === "/" ? `/#${label.toLowerCase()}` : path);
   const resume = info?.resume_url || bundledResume;
   const links = LINKS.map(([label, path]) => {
-    const here = pathname !== "/" ? path === pathname || (path.length > 1 && !path.includes("#") && pathname.startsWith(`${path}/`)) : hash === `#${label.toLowerCase()}`;
-    return <Link key={label} to={to(label, path)} aria-current={here ? "page" : undefined}>{label}</Link>;
+    // Three of these are pages of their own; the others are places on the home page.
+    const here = path.startsWith("/#") ? pathname === "/" && path === `/${hash}` : pathname === path || pathname.startsWith(`${path}/`);
+    return <Link key={label} to={path} aria-current={here ? "page" : undefined}>{label}</Link>;
   });
 
   return (

@@ -18,13 +18,7 @@ import { session, GATEWAY_URL } from "@/lib/session";
 import { useAdmin } from "@/hooks/useAdmin";
 import { Layout } from "./layouts/Layout";
 import { Home } from "./pages/Home";
-import {
-  BlogPostViewSkeleton,
-  BlogSkeleton,
-  ProjectDetailSkeleton,
-  ProjectsSkeleton,
-  SettingsSkeleton,
-} from "./components/skeletons/pages";
+import { PageSkeleton, ProjectDetailSkeleton, ProjectsSkeleton } from "./components/skeletons/pages";
 
 const Projects = lazy(() =>
   import("./pages/Projects").then((m) => ({ default: m.Projects }))
@@ -98,13 +92,13 @@ const App = () => (
                   spinner, so the layout does not jump when the chunk lands. */}
               <Route path="/projects" element={lazyRoute(<Projects />, <ProjectsSkeleton />)} />
               <Route path="/projects/:slug" element={lazyRoute(<ProjectDetail />, <ProjectDetailSkeleton />)} />
-              <Route path="/blog" element={lazyRoute(<Blog />, <BlogSkeleton />)} />
-              <Route path="/blog/:slug" element={lazyRoute(<BlogPostView />, <BlogPostViewSkeleton />)} />
-              <Route path="/settings" element={lazyRoute(<Settings />, <SettingsSkeleton />)} />
-              <Route path="/contact" element={lazyRoute(<Contact />, <BlogSkeleton />)} />
-              <Route path="/auth" element={lazyRoute(<Auth />, <SettingsSkeleton />)} />
+              <Route path="/blog" element={lazyRoute(<Blog />, <PageSkeleton />)} />
+              <Route path="/blog/:slug" element={lazyRoute(<BlogPostView />, <PageSkeleton />)} />
+              <Route path="/settings" element={lazyRoute(<Settings />, <PageSkeleton />)} />
+              <Route path="/contact" element={lazyRoute(<Contact />, <PageSkeleton />)} />
+              <Route path="/auth" element={lazyRoute(<Auth />, <PageSkeleton />)} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={lazyRoute(<NotFound />, <ProjectsSkeleton />)} />
+              <Route path="*" element={lazyRoute(<NotFound />, <PageSkeleton />)} />
             </Routes>
             <PortfolioAssistant />
           </Layout>

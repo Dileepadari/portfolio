@@ -9,7 +9,7 @@
  * @module data
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { forgetOwnComment, getVisitorId, rememberOwnComment } from '@/lib/visitor';
@@ -967,6 +967,7 @@ const SITE_SETTINGS_DEFAULTS: SiteSettings = {
 export function useSiteSettings() {
   const [settings, setSettings] = useState<SiteSettings>(SITE_SETTINGS_DEFAULTS);
   const [loading, setLoading] = useState(true);
+  const loaded = useRef(false);
 
   const fetchSettings = useCallback(async () => {
     try {
@@ -978,6 +979,10 @@ export function useSiteSettings() {
         (merged as Record<string, unknown>)[row.key] = row.value;
       }
       setSettings(merged);
+      loaded.current = true;
+    } catch (err) {
+      // The defaults stand in, so the page still has a footer to show.
+      console.error('Site settings did not load:', err);
     } finally {
       setLoading(false);
     }
@@ -988,6 +993,8 @@ export function useSiteSettings() {
   }, [fetchSettings]);
 
   const updateSetting = async <K extends keyof SiteSettings>(key: K, value: SiteSettings[K]) => {
+    // Saving on top of the stand-in defaults would wipe the real settings.
+    if (!loaded.current) throw new Error('Your settings have not loaded, so nothing was saved. Reload the page and try again.');
     // Two arguments, not three: the gateway's /settings route keys on `key`
     // itself, so the id column the old table-generic upsert took is gone.
     await adminApi.upsert('site_settings', { key, value });

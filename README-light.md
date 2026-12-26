@@ -68,12 +68,12 @@ dark mode is at **[README.md](./README.md)**.
 <table>
   <tr>
     <td width="33%" valign="top">
-      <img src="./docs/screenshots/light/01-profile.png" alt="Profile page: bio, highlights, experience and skills" loading="lazy">
-      <p align="center"><b>Profile</b><br><sub>Bio, highlights, experience and skills, all editable in place.</sub></p>
+      <img src="./docs/screenshots/light/01-profile.png" alt="Home page, opening on the A, D, K solid" loading="lazy">
+      <p align="center"><b>Home</b><br><sub>Opens on the solid, then a section for each side of the work, all editable in place.</sub></p>
     </td>
     <td width="33%" valign="top">
-      <img src="./docs/screenshots/light/02-projects.png" alt="Project list, with cards that pick an image per theme" loading="lazy">
-      <p align="center"><b>Projects</b><br><sub>46 projects; each card carries a dark and a light image.</sub></p>
+      <img src="./docs/screenshots/light/02-projects.png" alt="Projects as drawing sheets on squared paper" loading="lazy">
+      <p align="center"><b>Projects</b><br><sub>Every project as a sheet, with search, kind and order.</sub></p>
     </td>
     <td width="33%" valign="top">
       <img src="./docs/screenshots/light/03-project-showcase.png" alt="A project showcase page addressed by its slug" loading="lazy">
@@ -86,12 +86,12 @@ dark mode is at **[README.md](./README.md)**.
       <p align="center"><b>Gallery and developer half</b><br><sub>A lightbox gallery, then the developer detail behind a divider.</sub></p>
     </td>
     <td width="33%" valign="top">
-      <img src="./docs/screenshots/light/05-blog.png" alt="Blog index with markdown posts, comments and likes" loading="lazy">
-      <p align="center"><b>Blog</b><br><sub>Markdown posts with threaded comments and per-visitor likes.</sub></p>
+      <img src="./docs/screenshots/light/05-blog.png" alt="Writing laid out like the front page of a paper" loading="lazy">
+      <p align="center"><b>Writing</b><br><sub>Laid out like a front page, with threaded comments and likes on each article.</sub></p>
     </td>
     <td width="33%" valign="top">
-      <img src="./docs/screenshots/light/06-contact.png" alt="Contact page with a message form and a task request form" loading="lazy">
-      <p align="center"><b>Contact</b><br><sub>A message form and a task request form, both open to anyone.</sub></p>
+      <img src="./docs/screenshots/light/06-contact.png" alt="Contact page drawn as an open envelope" loading="lazy">
+      <p align="center"><b>Contact</b><br><sub>Write a letter or ask for a piece of work.</sub></p>
     </td>
   </tr>
 </table>
@@ -147,13 +147,13 @@ Below that, each section looks like what it is about: jobs are layers of ground,
 
 ### Editable in place
 
-Sign in as the admin account and edit controls appear inline on whatever you are looking at. On the home page a pencil opens the form where the thing stands, the arrows change the order, and the last change can be undone. The eye in the top bar shows the page as a visitor sees it. Writes go through the ecosystem gateway, which holds the privileged credentials and checks that your account carries a portfolio admin grant; the browser never has write access to the database. The access token it uses is held in memory only, and the refresh token is an HttpOnly cookie, so nothing reusable is left in web storage.
+Sign in as the admin account and edit controls appear inline on whatever you are looking at. On the home page a pencil opens the form where the thing stands, the arrows change the order, and the last change can be undone. Projects and articles are edited from their own pages, letters are read and answered on the contact page. The eye in the top bar shows the page as a visitor sees it. Writes go through the ecosystem gateway, which holds the privileged credentials and checks that your account carries a portfolio admin grant; the browser never has write access to the database. The access token it uses is held in memory only, and the refresh token is an HttpOnly cookie, so nothing reusable is left in web storage.
 
 **Using it:** **Owner sign in** at the foot of the page, then the pencil icons. Every table the gateway will accept is named explicitly in an allowlist, so a new table is a deliberate act rather than an accident.
 
 ### Project showcase pages
 
-`/projects/:slug` is a full page per project, in two halves. The upper half is for someone deciding whether the project is interesting: tagline, headline numbers, overview, the problem it solves, the feature list, screenshots. The lower half, behind a divider labelled **For developers**, is for someone who has decided it is: repo stats, tech stack, architecture, getting started, and the project's README in full.
+`/projects/:slug` is a full page per project, in two halves. The upper half is for someone deciding whether the project is interesting: tagline, headline numbers, overview, the problem it solves, the feature list, screenshots. The lower half, behind a divider labelled **For developers**, is for someone who has decided it is: repo stats, tech stack, architecture, getting started, and the project's README, which opens when asked for.
 
 **Every section is conditional on its own content.** A project with just a title and a description renders a title and a description and stops. There is no placeholder copy anywhere on the page, which is why a half-filled project reads as a shorter page rather than a broken one.
 
@@ -163,7 +163,7 @@ Sign in as the admin account and edit controls appear inline on whatever you are
 
 Card image, detail banner and every gallery entry are dark/light pairs. The light half is always optional: leave it blank and the dark one is used in both themes, which is the right answer for a photograph or a theme-neutral diagram.
 
-The banner is contained rather than cropped, over a blurred copy of itself, so an uploaded image of any shape reads as a deliberate banner instead of an arbitrary zoomed slice.
+Pictures are shown whole rather than cropped, so an uploaded image of any shape is recognisable. A project with no picture, or one that does not load, gets a line drawing instead.
 
 **Using it:** every image field in the project editor has an optional "(light)" twin. Gallery lists are paired by position, and a shorter light list is fine.
 

@@ -75,3 +75,14 @@ export function categoriesInUse(projects: Array<{ category?: string | null }>): 
   );
   return projectCategories.filter((c) => c === "all" || used.has(c));
 }
+
+const SHORT_NAMES: Record<string, string> = {
+  "web development": "Web", "mobile development": "Mobile", "extension development": "Extensions",
+  "distributed systems": "Distributed systems", "systems programming": "Systems", "developer tools": "Developer tools",
+  "game development": "Games", "creative coding": "Creative coding", iot: "IoT", "ai/ml": "AI and ML",
+};
+
+/** A category the way a person would write it. */
+export function categoryLabel(category: string): string {
+  return SHORT_NAMES[category.toLowerCase()] ?? category.charAt(0).toUpperCase() + category.slice(1);
+}
