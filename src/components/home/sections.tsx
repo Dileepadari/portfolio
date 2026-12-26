@@ -119,11 +119,11 @@ function Layer({ job, n, children }: { job: Experience; n: number; children: Rea
       </svg>
       <div className="pf-wrap pf-layer-body">
         <div className="pf-layer-who">
-        <h3 className="pf-company">
           {job.company_logo_url && <img src={job.company_logo_url} alt="" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.hidden = true; }} />}
-          {job.company_url ? <a href={job.company_url} target="_blank" rel="noopener noreferrer">{name}</a> : <span>{name}</span>}
-        </h3>
-        <p className="pf-when">{plainText(job.duration)}</p>
+          <div>
+            <h3>{job.company_url ? <a href={job.company_url} target="_blank" rel="noopener noreferrer">{name}</a> : name}</h3>
+            <p className="pf-when">{plainText(job.duration)}</p>
+          </div>
         </div>
         <div className="pf-layer-text">
           <b>{plainText(job.title)}</b>
