@@ -181,7 +181,7 @@
   .pf-cover-body { position: relative; align-self: flex-end; padding-bottom: 1rem; }
   .pf-cover-card { display: grid; gap: 0.85rem; padding: 0.95rem 1.05rem 1.05rem; border-radius: 20px; background: color-mix(in srgb, var(--pf-page) 80%, transparent); box-shadow: 0 10px 34px rgb(43 26 64 / 0.16), inset 0 0 0 1px color-mix(in srgb, var(--pf-page) 70%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
   .pf .pf-cover-card h1 { font-size: clamp(1.3rem, 1.1rem + 1vw, 1.95rem); line-height: 1.12; letter-spacing: -0.03em; color: var(--pf-violet); }
-  .pf-cover-who p { margin-top: 0.25rem; font-size: 0.96rem; line-height: 1.4; }
+  .pf-cover-who p { margin-top: 0.25rem; font-size: 0.96rem; line-height: 1.4; text-wrap: pretty; }
   .pf-cover-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
   .pf-cover-links :is(.pf-btn, .pf-cta) { min-height: 42px; border-radius: 21px; font-size: 0.98rem; }
   .pf-cover-links .pf-btn:only-of-type, .pf-cover-links .pf-cta { grid-column: 1 / -1; justify-content: center; }
@@ -191,7 +191,7 @@
   /* Cherry stands in this corner on a phone. */
   @media (max-width: 639px) { .pf-cover-links .pf-cta { margin-right: 3.1rem; } }
   @media (min-width: 640px) {
-    .pf-cover-top blockquote { display: block; max-width: 46rem; margin: 0.5rem auto 0; font-size: clamp(1.05rem, 0.94rem + 0.4vw, 1.3rem); line-height: 1.35; font-weight: 500; text-wrap: balance; }
+    .pf-cover-top blockquote { display: block; margin: 0.5rem auto 0; font-size: clamp(0.95rem, 0.74rem + 0.58vw, 1.3rem); line-height: 1.35; font-weight: 500; text-wrap: balance; }
     .pf-cover-top cite { margin-left: 0.6rem; font-style: normal; font-weight: 700; color: var(--pf-link); }
     .pf-cover-me { bottom: calc(var(--tall) * 0.06); width: min(calc(var(--tall) * 0.63), 34rem); }
     .pf-cover-body { padding-bottom: 1.5rem; }
@@ -201,16 +201,16 @@
     .pf-cover-card > :is(.pf-tools, .pf-form) { grid-column: 1 / -1; margin-top: 0; }
     .pf-cover-card:has(.pf-form) { max-width: 100%; }
   }
-  @media (min-width: 900px) {
-    .pf-cover-card { grid-template-columns: minmax(0, 1fr) minmax(15rem, 18.5rem); align-items: center; gap: 1.1rem 2.5rem; max-width: min(60rem, 100% - 11rem); padding: 1.25rem 1.6rem 1.35rem; }
-  }
-  @media (min-width: 1080px) {
-    .pf-cover { --tall: clamp(680px, 100svh, 900px); }
-    .pf-cover-me { bottom: calc(var(--tall) * 0.065); -webkit-mask: none; mask: none; }
-    .pf-cover-sides { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 1.6rem; padding-top: 0.9rem; border-top: 1px solid color-mix(in srgb, var(--pf-ink) 22%, transparent); }
+  @media (min-width: 720px) {
+    /* The drawing hangs just under the quote and is as big as leaves the chin clear of the card. */
+    .pf-cover { --tall: clamp(700px, 100svh, 880px); }
+    .pf-cover-me { top: calc(var(--pf-head) + 8.7rem); bottom: auto; width: min(34rem, calc((var(--tall) - 29.5rem) / 0.62)); }
+    .pf-cover-card { grid-template-columns: minmax(0, 1fr) clamp(12.5rem, 27vw, 18.5rem); align-items: center; gap: 0.95rem clamp(1.4rem, 3vw, 2.5rem); max-width: min(60rem, 100% - 11rem); padding: 1.15rem clamp(1.3rem, 2vw, 1.6rem) 1.25rem; }
+    .pf-cover-sides { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: clamp(0.9rem, 2vw, 1.6rem); padding-top: 0.8rem; border-top: 1px solid color-mix(in srgb, var(--pf-ink) 22%, transparent); }
     .pf-cover-sides dt { font-weight: 800; color: var(--pf-violet); }
-    .pf-cover-sides dd { font-size: 0.98rem; line-height: 1.35; }
+    .pf-cover-sides dd { font-size: 0.96rem; line-height: 1.35; }
   }
+  @media (min-width: 1080px) { .pf-cover-me { -webkit-mask: none; mask: none; } }
   .pf-pill { min-height: 48px; min-width: 56px; padding: 0 1.15rem; border: 1.5px solid var(--pf-ink); border-radius: 24px; background: var(--pf-card); font-weight: 700; cursor: pointer; white-space: nowrap; }
   .pf-pill[aria-pressed="true"] { background: var(--pf-solid); border-color: var(--pf-solid); color: var(--pf-on-solid); }
 
