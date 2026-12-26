@@ -173,44 +173,43 @@
 
   /* ---- opening ---- */
 
-  .pf-cover { --tall: clamp(700px, 100svh, 860px); position: relative; display: flex; min-height: var(--tall); margin-top: calc(var(--pf-head) * -1); padding-top: var(--pf-head); overflow: hidden; background: var(--pf-room); }
-  .pf-cover-top { position: absolute; left: 0; right: 0; top: var(--pf-head); padding: clamp(0.7rem, 2.2svh, 1.6rem) max(3.4vw, 18px) 0; text-align: center; }
-  .pf-cover-word { font-weight: 800; letter-spacing: -0.05em; line-height: 1; white-space: nowrap; font-size: min(11.6vw, 5.25rem); color: var(--pf-violet); }
-  .pf-cover-top blockquote { max-width: 46rem; margin: 0.55rem auto 0; font-size: clamp(1rem, 0.94rem + 0.45vw, 1.35rem); line-height: 1.35; font-weight: 500; text-wrap: balance; }
-  .pf-cover-top cite { display: block; margin-top: 0.1rem; font-style: normal; font-weight: 700; color: var(--pf-link); }
-  .pf-cover-me { position: absolute; left: 50%; bottom: calc(var(--tall) * 0.13); width: calc(var(--tall) * 0.62); max-width: none; height: auto; translate: -47% 0; -webkit-mask: linear-gradient(#000 84%, transparent); mask: linear-gradient(#000 84%, transparent); }
+  .pf-cover { --tall: clamp(640px, 100svh, 860px); position: relative; display: flex; min-height: var(--tall); margin-top: calc(var(--pf-head) * -1); padding-top: var(--pf-head); overflow: hidden; background: var(--pf-room); }
+  .pf-cover-top { position: absolute; left: 0; right: 0; top: var(--pf-head); padding: clamp(0.8rem, 2.6svh, 1.7rem) max(3.4vw, 18px) 0; text-align: center; }
+  .pf-cover-word { font-weight: 800; letter-spacing: -0.05em; line-height: 1; white-space: nowrap; font-size: min(10vw, 5rem); color: var(--pf-violet); }
+  .pf-cover-top blockquote { display: none; }
+  .pf-cover-me { position: absolute; left: 50%; bottom: calc(var(--tall) * 0.12); width: calc(var(--tall) * 0.66); max-width: none; height: auto; translate: -47% 0; -webkit-mask: linear-gradient(#000 80%, transparent 97%); mask: linear-gradient(#000 80%, transparent 97%); }
   .pf-cover-body { position: relative; align-self: flex-end; padding-bottom: 1rem; }
-  .pf-cover-text { padding: 1.05rem 1.15rem 1.15rem; border-radius: 20px; background: color-mix(in srgb, var(--pf-page) 76%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); }
-  .pf .pf-cover-text h1 { font-size: clamp(1.5rem, 1.3rem + 1vw, 2.1rem); line-height: 1.1; letter-spacing: -0.03em; color: var(--pf-violet); }
-  .pf-cover-text > p { margin-top: 0.35rem; line-height: 1.42; }
-  .pf-cover-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; max-width: 24rem; margin-top: 0.95rem; }
-  .pf-cover-links .pf-btn { min-height: 46px; border-radius: 23px; }
+  .pf-cover-card { display: grid; gap: 0.85rem; padding: 0.95rem 1.05rem 1.05rem; border-radius: 20px; background: color-mix(in srgb, var(--pf-page) 80%, transparent); box-shadow: 0 10px 34px rgb(43 26 64 / 0.16), inset 0 0 0 1px color-mix(in srgb, var(--pf-page) 70%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+  .pf .pf-cover-card h1 { font-size: clamp(1.3rem, 1.1rem + 1vw, 1.95rem); line-height: 1.12; letter-spacing: -0.03em; color: var(--pf-violet); }
+  .pf-cover-who p { margin-top: 0.25rem; font-size: 0.96rem; line-height: 1.4; }
+  .pf-cover-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .pf-cover-links :is(.pf-btn, .pf-cta) { min-height: 42px; border-radius: 21px; font-size: 0.98rem; }
   .pf-cover-links .pf-btn:only-of-type, .pf-cover-links .pf-cta { grid-column: 1 / -1; justify-content: center; }
   .pf-cover-sides { display: none; }
   /* While the owner is writing, the form has the room to itself. */
   .pf-cover:has(.pf-form) :is(.pf-cover-top, .pf-cover-me) { visibility: hidden; }
-  /* A short phone: a smaller drawing, so it stays under a quote of two lines. */
-  @media (max-width: 639px) and (max-height: 740px) { .pf-cover-me { width: calc(var(--tall) * 0.57); } }
   /* Cherry stands in this corner on a phone. */
   @media (max-width: 639px) { .pf-cover-links .pf-cta { margin-right: 3.1rem; } }
-  @media (min-width: 640px) and (max-width: 859px) { .pf-cover-text { max-width: 26rem; } .pf-cover-me { bottom: 0; width: calc(var(--tall) * 0.69); translate: -40% 0; -webkit-mask: none; mask: none; } }
-  @media (min-width: 860px) {
-    .pf-cover { --tall: clamp(670px, 100svh, 880px); }
-    .pf-cover-word { font-size: min(7vw, calc(var(--tall) * 0.12)); }
-    .pf-cover-top cite { display: inline; margin-left: 0.6rem; }
-    .pf-cover-me { bottom: 0; width: min(40vw, calc(var(--tall) * 0.7), 35rem); -webkit-mask: none; mask: none; }
-    .pf-cover-body { display: flex; align-items: stretch; justify-content: space-between; gap: 2rem; /* Both columns end above Cherry, who stands in this corner. */ padding-bottom: clamp(8.5rem, var(--tall) * 0.2, 11rem); }
-    /* The two columns start on one line and end on one line. */
-    .pf-cover-text, .pf-cover-sides { flex: none; width: min(18rem, 22vw); border-top: 1px solid var(--pf-line); }
-    .pf-cover-text { display: flex; flex-direction: column; padding: 0.7rem 0 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-    .pf-cover-links { margin-top: auto; padding-top: 1rem; }
-    .pf-cover-sides { display: grid; }
-    .pf-cover-sides > div { padding-block: 0.7rem; }
-    .pf-cover-sides > div + div { border-top: 1px solid var(--pf-line); }
-    .pf-cover-sides > div:last-child { padding-bottom: 0; }
-    .pf-cover-sides dt { font-size: clamp(1.1rem, 1rem + 0.4vw, 1.35rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; color: var(--pf-violet); }
-    .pf-cover-text:has(.pf-form) { flex: 1 1 100%; width: auto; }
-    .pf-cover-body:has(.pf-form) .pf-cover-sides { display: none; }
+  @media (min-width: 640px) {
+    .pf-cover-top blockquote { display: block; max-width: 46rem; margin: 0.5rem auto 0; font-size: clamp(1.05rem, 0.94rem + 0.4vw, 1.3rem); line-height: 1.35; font-weight: 500; text-wrap: balance; }
+    .pf-cover-top cite { margin-left: 0.6rem; font-style: normal; font-weight: 700; color: var(--pf-link); }
+    .pf-cover-me { bottom: calc(var(--tall) * 0.06); width: min(calc(var(--tall) * 0.63), 34rem); }
+    .pf-cover-body { padding-bottom: 1.5rem; }
+    /* Leaves Cherry his corner on both sides, so it stays in the middle. */
+    .pf-cover-card { max-width: min(30rem, 100% - 11rem); margin-inline: auto; padding: 1.15rem 1.4rem 1.3rem; border-radius: 24px; }
+    .pf-cover-who p { font-size: 1.03rem; }
+    .pf-cover-card > :is(.pf-tools, .pf-form) { grid-column: 1 / -1; margin-top: 0; }
+    .pf-cover-card:has(.pf-form) { max-width: 100%; }
+  }
+  @media (min-width: 900px) {
+    .pf-cover-card { grid-template-columns: minmax(0, 1fr) minmax(15rem, 18.5rem); align-items: center; gap: 1.1rem 2.5rem; max-width: min(60rem, 100% - 11rem); padding: 1.25rem 1.6rem 1.35rem; }
+  }
+  @media (min-width: 1080px) {
+    .pf-cover { --tall: clamp(680px, 100svh, 900px); }
+    .pf-cover-me { bottom: calc(var(--tall) * 0.065); -webkit-mask: none; mask: none; }
+    .pf-cover-sides { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 1.6rem; padding-top: 0.9rem; border-top: 1px solid color-mix(in srgb, var(--pf-ink) 22%, transparent); }
+    .pf-cover-sides dt { font-weight: 800; color: var(--pf-violet); }
+    .pf-cover-sides dd { font-size: 0.98rem; line-height: 1.35; }
   }
   .pf-pill { min-height: 48px; min-width: 56px; padding: 0 1.15rem; border: 1.5px solid var(--pf-ink); border-radius: 24px; background: var(--pf-card); font-weight: 700; cursor: pointer; white-space: nowrap; }
   .pf-pill[aria-pressed="true"] { background: var(--pf-solid); border-color: var(--pf-solid); color: var(--pf-on-solid); }

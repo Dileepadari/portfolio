@@ -1,10 +1,10 @@
 /**
  * The opening: the portrait, under a greeting for the time of day and a quote.
  *
- * The words keep one order at every size: who, what, where to find them, and
- * then the one thing to press. On a phone they sit on a pane of glass over the
- * portrait. On a wide screen they stand beside it, with what A, D and K stand
- * for on the other side.
+ * Everything to read sits on one pane of glass that lies over the drawing, so the
+ * two are one thing at every size. The words keep one order: who, what, where to
+ * find them, and then the one thing to press. What A, D and K stand for joins
+ * them when there is room.
  *
  * @module home
  */
@@ -40,21 +40,23 @@ export function Cover({ name, line, github, linkedin, meanings, quotes, children
       <img className="pf-cover-me" src={portrait} srcSet={`${portraitSmall} 640w, ${portrait} 1000w`} sizes="(min-width: 860px) 44vw, 130vw"
         width="1000" height="983" alt={`A drawing of ${name}`} fetchPriority="high" decoding="async" />
       <div className="pf-wrap pf-cover-body">
-        <div className="pf-cover-text">
-          <h1>{name}</h1>
-          <p>{line}</p>
+        <div className="pf-cover-card">
+          <div className="pf-cover-who">
+            <h1>{name}</h1>
+            <p>{line}</p>
+          </div>
           <div className="pf-cover-links">
             {github && <a className="pf-btn" href={github} target="_blank" rel="noopener noreferrer">GitHub</a>}
             {linkedin && <a className="pf-btn" href={linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>}
             <Link className="pf-cta" to="/contact">Write to me</Link>
           </div>
+          {sides.length > 0 && (
+            <dl className="pf-cover-sides">
+              {sides.map(([word, what]) => <div key={word}><dt>{word}</dt><dd>{what}</dd></div>)}
+            </dl>
+          )}
           {children}
         </div>
-        {sides.length > 0 && (
-          <dl className="pf-cover-sides">
-            {sides.map(([word, what]) => <div key={word}><dt>{word}</dt><dd>{what}</dd></div>)}
-          </dl>
-        )}
       </div>
     </section>
   );
