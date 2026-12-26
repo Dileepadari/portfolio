@@ -90,7 +90,7 @@ export function Settings() {
             <SettingsIcon className="w-6 h-6" />
             Site Settings
           </h1>
-          <AppSwitcher current="portfolio" hasApp={(app) => session.hasApp(app)} />
+          <AppSwitcher align="end" current="portfolio" hasApp={(app) => session.hasApp(app)} />
         </div>
 
         <Card className="bg-card border-border">
