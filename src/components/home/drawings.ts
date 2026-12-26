@@ -1,5 +1,5 @@
 /**
- * Line drawings for the project sheets, blades for the skills tool, and the
+ * Line drawings for the project sheets, and the
  * textures of the ground. All plain SVG paths.
  *
  * @module home
@@ -17,16 +17,6 @@ export const DRAWINGS: Record<DrawingName, [string, string]> = {
   Phone: ["M160 20h80a10 10 0 0 1 10 10v130a10 10 0 0 1 -10 10h-80a10 10 0 0 1 -10 -10V30a10 10 0 0 1 10 -10zM150 44h100M150 142h100M194 156h12", "M272 20v150M266 20h12M266 170h12"],
   Machine: ["M140 50h120v90H140zM165 72h70v46h-70zM160 50V28M200 50V28M240 50V28M160 140v22M200 140v22M240 140v22M140 75h-24M140 115h-24M260 75h24M260 115h24", "M140 178h120M140 172v12M260 172v12"],
 };
-
-/** Each blade and the line engraved on it, pointing up from its hinge. */
-export const BLADES: [string, string][] = [
-  ["M-24 0V-250Q-20 -296 24 -310V0z", "M-10 -40V-236"],
-  ["M-20 0V-226H-44V-300H44V-226H20V0z", "M-26 -284V-262M-9 -284V-262M9 -284V-262M26 -284V-262"],
-  ["M-20 0V-226L-30 -262V-316H30V-262L20 -226V0z", "M0 -60V-210"],
-  ["M-20 0V-214C-60 -236 -58 -300 -24 -318V-268H24V-318C58 -300 60 -236 20 -214V0z", "M0 -50V-190"],
-  ["M-20 0V-290L20 -314V0z", "M20 -40l-14 8M20 -70l-14 8M20 -100l-14 8M20 -130l-14 8M20 -160l-14 8M20 -190l-14 8M20 -220l-14 8M20 -250l-14 8"],
-  ["M-14 0V-196C-50 -204 -56 -262 -14 -282C28 -300 58 -262 44 -230L22 -238C28 -258 8 -268 -6 -258C-26 -246 -20 -222 14 -218V0z", "M0 -40V-180"],
-];
 
 /** Repeating marks for each kind of ground, in a 180 by 120 tile. */
 export const GROUND = [

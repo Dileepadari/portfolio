@@ -153,3 +153,15 @@ export function isOwnSite(url: string | null | undefined): boolean {
     return false;
   }
 }
+
+/** "crustdata.com" and "https://crustdata.com/" are the same place. Anything that is not a web address is dropped. */
+export function webAddress(text: string): string {
+  const said = text.trim();
+  if (!said) return "";
+  try {
+    const url = new URL(/^https?:\/\//i.test(said) ? said : `https://${said}`);
+    return /^https?:$/.test(url.protocol) && url.hostname.includes(".") ? url.href : "";
+  } catch {
+    return "";
+  }
+}

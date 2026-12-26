@@ -2,8 +2,6 @@
  * The frame every page renders inside: the owner's bar, the menu, the page,
  * then the footer text an admin can edit.
  *
- * The home page draws its own menu, on top of its opening picture.
- *
  * @module app
  */
 
@@ -61,7 +59,7 @@ export function Layout({ children }: LayoutProps) {
     <OwnerProvider>
       <div className="min-h-screen bg-background text-foreground">
         <OwnerBar />
-        {pathname !== "/" && <SiteHeader />}
+        <SiteHeader />
         {children}
         <Footer />
       </div>

@@ -306,9 +306,10 @@ the header. It recoloured only some of the page, so it was removed with the rede
 
 `src/pages/Home.tsx` puts the sections in order; `src/components/home/` holds the pieces.
 
-- **`solid.ts`** cuts D, A and K through a cube and keeps the surface cells that are left. It draws
-  them with a depth buffer, coarse while turning and fine once it stops. A test checks that all
-  three letters can still be read, because a small change to one letter can cut a corner off another.
+- **`Cover.tsx`** is the opening: the portrait (`assets/dileep-cover-*.webp`, cut out of its paper)
+  and a greeting behind it, from `lib/greeting.ts` and the visitor's own clock.
+- **`SkillTree.tsx`** hangs the skills on a tree. `lib/tech.ts` finds the logo for a name and works
+  out where it hangs. To add a logo, put its SVG in `assets/tech`; a skill's own `icon_url` wins over it.
 - **`sections.tsx`** has one component per table. A section with no rows is left out for visitors.
 - **`Editable.tsx`** is the pencil, the arrows and the form. It renders nothing unless
   `useOwner().editing` is true.
@@ -396,7 +397,7 @@ What the suites pin:
 | File | Guards |
 |---|---|
 | `src/lib/homeContent.test.ts` | that a move or a skills edit writes only the rows it has to |
-| `src/components/home/solid.test.ts` | that the solid still reads as A, D and K |
+| `src/lib/tech.test.ts` | that every skill finds its logo and no two leaves sit on each other |
 | `src/components/home/Editable.test.tsx` | no edit controls for visitors, and a failed save keeps what was typed |
 | `src/lib/utils.test.ts` | the inline sanitiser, including the unwrap bypass |
 | `src/lib/visitor.test.ts` | that comment ownership is answered locally, not from server ids |

@@ -8,13 +8,12 @@
  */
 
 import { useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { AdkRoom } from "@/components/home/AdkRoom";
+import { useLocation } from "react-router-dom";
+import { Cover } from "@/components/home/Cover";
 import { AddNew, Editable, type Field, type Values } from "@/components/home/Editable";
 import {
   AchievementsSection, EducationSection, ExperienceSection, LetterSection, ProjectsSection, SkillsSection, WritingSection,
 } from "@/components/home/sections";
-import { SiteHeader } from "@/components/SiteHeader";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { useOwner } from "@/hooks/useOwner";
 import { useRows } from "@/hooks/useRows";
@@ -23,7 +22,6 @@ import {
 } from "@/hooks/usePortfolioData";
 import { adminApi } from "@/lib/adminApi";
 import { homeText, joinWords, plainText, type HomeText } from "@/lib/homeContent";
-import photo from "@/assets/dileep.webp";
 
 const s = (v: Values, k: string) => String(v[k] ?? "").trim();
 
@@ -35,7 +33,7 @@ const OPENING_FIELDS: Field[] = [
   { key: "k", label: "K is for keep", kind: "long", rows: 2 },
 ];
 const ABOUT_FIELDS: Field[] = [
-  { key: "avatar_url", label: "Photo. Leave it empty to use the drawing.", kind: "image" },
+  { key: "avatar_url", label: "A photo for this part. The drawing is already on the cover, so it can stay empty.", kind: "image" },
   { key: "about", label: "About you, in large type", kind: "long" },
   { key: "bio", label: "More about you, in small type", kind: "long", rows: 5 },
   { key: "title", label: "Job title for the browser tab and search results", kind: "long", rows: 2 },
@@ -63,8 +61,7 @@ function About({ info, text, saveInfo, saveBoth }: {
   return (
     <section className="pf-section pf-about" aria-label="About">
       <div className="pf-wrap pf-about-top">
-        <img src={info.avatar_url || photo} alt={info.name} width="340" height="340" decoding="async"
-          onError={(e) => { if (!e.currentTarget.src.endsWith(photo)) e.currentTarget.src = photo; }} />
+        {info.avatar_url && <img src={info.avatar_url} alt={info.name} width="340" height="340" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.hidden = true; }} />}
         <div>
           {text.about && <p className="pf-about-big">{text.about}</p>}
           {bio && <p>{bio}</p>}
@@ -156,21 +153,12 @@ export function Home() {
 
   return (
     <main className="pf">
-      <AdkRoom header={<SiteHeader />} meanings={text}>
-        <div className="pf-hello">
-          <h1>{name}</h1>
-          <p>{text.line}</p>
-          <div className="pf-hello-links">
-            <Link className="pf-cta" to="/contact">Write to me</Link>
-            {info?.github && <a href={info.github} target="_blank" rel="noopener noreferrer">GitHub</a>}
-            {info?.linkedin && <a href={info.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>}
-          </div>
-          {info && (
-            <Editable name="the opening" fields={OPENING_FIELDS} values={{ name: info.name, line: text.line, a: text.a, d: text.d, k: text.k }}
-              onSave={(v) => saveBoth({ name: s(v, "name") }, { line: s(v, "line"), a: s(v, "a"), d: s(v, "d"), k: s(v, "k") }, "The opening is saved.")} />
-          )}
-        </div>
-      </AdkRoom>
+      <Cover name={name} line={text.line} github={info?.github} linkedin={info?.linkedin} meanings={text}>
+        {info && (
+          <Editable name="the opening" fields={OPENING_FIELDS} values={{ name: info.name, line: text.line, a: text.a, d: text.d, k: text.k }}
+            onSave={(v) => saveBoth({ name: s(v, "name") }, { line: s(v, "line"), a: s(v, "a"), d: s(v, "d"), k: s(v, "k") }, "The opening is saved.")} />
+        )}
+      </Cover>
       {error && !info && (
         <p className="pf-wrap pf-waiting" role="alert">
           Some of this page did not load. <button type="button" className="pf-linklike" onClick={() => void refetch()}>Try again</button>
@@ -178,7 +166,7 @@ export function Home() {
       )}
       {info && <About info={info} text={text} saveInfo={saveInfo} saveBoth={saveBoth} />}
       <ExperienceSection />
-      <SkillsSection firstName={name.split(" ")[0]} />
+      <SkillsSection />
       <ProjectsSection drawings={text.drawings} saveDrawings={(drawings, note) => saveText({ drawings }, note)} />
       <EducationSection />
       <AchievementsSection />

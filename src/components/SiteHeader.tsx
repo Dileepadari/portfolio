@@ -94,15 +94,16 @@ export function SiteHeader() {
         <a className="pf-resume" href={resume} target="_blank" rel="noopener noreferrer">Download résumé</a>
         <ThemeToggle />
         <button type="button" className="pf-btn pf-menu-btn" aria-expanded={open} aria-controls="pf-menu" onClick={() => setOpen(!open)}>
-          {open ? "Close" : "Menu"}
+          <span className="pf-bars" aria-hidden="true"><i /><i /></span>{open ? "Close" : "Menu"}
         </button>
       </div>
-      {open && (
+      {/* Always here, so it can slide open and shut. Shut, nothing in it can be reached. */}
+      <div className="pf-drawer" data-open={open} inert={!open}>
         <nav id="pf-menu" className="pf-wrap pf-menu" aria-label="Main">
           {links}
           <a href={resume} target="_blank" rel="noopener noreferrer">Download résumé</a>
         </nav>
-      )}
+      </div>
     </header>
   );
 }

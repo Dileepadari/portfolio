@@ -7,14 +7,16 @@
  * @module home
  */
 
-import { Suspense, lazy, useState, type ReactNode } from "react";
+import { Suspense, lazy, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, MailCheck, MailPlus, Pencil, PenLine, Star, StarOff } from "lucide-react";
 import { GoButton, GoLink } from "@/components/GoLink";
 import { Pick } from "@/components/Pick";
 import { AddNew, Editable, IconButton, type Field, type Values } from "./Editable";
 import { Clamp } from "./Clamp";
-import { BLADES, DRAWINGS, GRASS, GROUND, ROSETTE, groundEdge } from "./drawings";
+import { DRAWINGS, GRASS, GROUND, ROSETTE, groundEdge } from "./drawings";
+import { SkillTree, isLit, type Lit } from "./SkillTree";
+import { ProjectPicture } from "@/components/ProjectPicture";
 import { useOwner } from "@/hooks/useOwner";
 import { useRows } from "@/hooks/useRows";
 import { useContactMessages } from "@/hooks/useManagement";
@@ -27,7 +29,7 @@ import {
   DRAWING_NAMES, drawingFor, groupSkills, homeProjects, monthYear, moved, orderWrites, planSkillGroup, plainText,
   slugFrom, sourceName, splitList, type HomeText, type SkillGroup, type SkillPlan,
 } from "@/lib/homeContent";
-import { dialHref, isOwnSite } from "@/lib/utils";
+import { dialHref, isOwnSite, webAddress } from "@/lib/utils";
 import logoMark from "@/assets/logo-mark.png";
 
 const ProjectEditDialog = lazy(() =>
@@ -70,16 +72,30 @@ function Section({ id, title, intro, tools, className = "", children }: {
 
 const JOB_FIELDS: Field[] = [
   { key: "company", label: "Company", required: true },
+  { key: "company_url", label: "Company website", hint: "Its logo is fetched from here when you save" },
   { key: "title", label: "Role", required: true },
   { key: "duration", label: "Dates", required: true, hint: "Such as June 2025 - Present" },
   { key: "location", label: "Place" },
   { key: "description", label: "What you did, one point per line. The first line shows on the page.", kind: "long", rows: 5 },
   { key: "technologies", label: "Tools, with commas between", kind: "long", rows: 2 },
+  { key: "company_logo_url", label: "Logo. Leave it empty to use the one from the website.", kind: "image" },
 ];
 const jobRow = (v: Values) => ({
   company: str(v, "company"), title: str(v, "title"), duration: str(v, "duration"), location: orNull(str(v, "location")),
   description: lines(str(v, "description")), technologies: splitList(str(v, "technologies")),
+  company_url: orNull(webAddress(str(v, "company_url"))), company_logo_url: orNull(str(v, "company_logo_url")),
 }) as Partial<Experience>;
+
+/** The row to save, with the logo from the company's own site when none was given. */
+async function jobWithLogo(v: Values, before?: Experience) {
+  const row = jobRow(v);
+  const moved = !!before && before.company_url !== row.company_url && before.company_logo_url === row.company_logo_url;
+  if (row.company_url && (!row.company_logo_url || moved)) {
+    // Not finding one is no reason not to save the rest.
+    row.company_logo_url = await adminApi.siteLogo(row.company_url).catch(() => null);
+  }
+  return row;
+}
 
 const SHOWN_JOBS = 6;
 
@@ -102,7 +118,13 @@ function Layer({ job, n, children }: { job: Experience; n: number; children: Rea
         {n === 0 && <path d={GRASS} />}
       </svg>
       <div className="pf-wrap pf-layer-body">
-        <h3>{name}</h3>
+        <div className="pf-layer-who">
+        <h3 className="pf-company">
+          {job.company_logo_url && <img src={job.company_logo_url} alt="" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.hidden = true; }} />}
+          {job.company_url ? <a href={job.company_url} target="_blank" rel="noopener noreferrer">{name}</a> : <span>{name}</span>}
+        </h3>
+        <p className="pf-when">{plainText(job.duration)}</p>
+        </div>
         <div className="pf-layer-text">
           <b>{plainText(job.title)}</b>
           <Clamp
@@ -115,7 +137,6 @@ function Layer({ job, n, children }: { job: Experience; n: number; children: Rea
             ) : undefined}
           />
         </div>
-        <p className="pf-when">{plainText(job.duration)}</p>
         <div className="pf-full">{children}</div>
       </div>
     </article>
@@ -134,14 +155,14 @@ export function ExperienceSection() {
     <Section
       id="experience" title="Experience" className="pf-experience"
       intro={rows.length > 1 ? "Every layer rests on the one below it. The newest is on top." : undefined}
-      tools={<AddNew label="Add a layer" fields={JOB_FIELDS} onSave={(v) => save.insert(jobRow(v), `${str(v, "company")} is added.`)} />}
+      tools={<AddNew label="Add a layer" fields={JOB_FIELDS} onSave={async (v) => save.insert(await jobWithLogo(v), `${str(v, "company")} is added.`)} />}
     >
       {!rows.length && (from.loading || from.error) ? <Waiting from={from} /> : shown.map((job, i) => (
         <Layer key={job.id} job={job} n={i}>
           <Editable
             name={job.company} fields={JOB_FIELDS}
-            values={{ ...job, location: job.location ?? "", description: (job.description ?? []).join("\n"), technologies: (job.technologies ?? []).join(", ") } as unknown as Values}
-            onSave={(v) => save.update(job, jobRow(v), `${str(v, "company")} is saved.`)}
+            values={{ ...job, location: job.location ?? "", company_url: job.company_url ?? "", company_logo_url: job.company_logo_url ?? "", description: (job.description ?? []).join("\n"), technologies: (job.technologies ?? []).join(", ") } as unknown as Values}
+            onSave={async (v) => save.update(job, await jobWithLogo(v, job), `${str(v, "company")} is saved.`)}
             onRemove={() => save.remove(job, `${job.company} is deleted.`)}
             onUp={i > 0 ? () => save.move(i, i - 1, `${job.company} moved up.`) : undefined}
             onDown={i < rows.length - 1 ? () => save.move(i, i + 1, `${job.company} moved down.`) : undefined}
@@ -182,37 +203,15 @@ async function writeSkills(plan: SkillPlan) {
   };
 }
 
-function PocketTool({ groups, open, onOpen, name }: { groups: SkillGroup[]; open: number; onOpen: (i: number) => void; name: string }) {
-  const n = groups.length;
-  return (
-    <div className="pf-tool" aria-hidden="true">
-    <svg viewBox="-130 0 1020 456">
-      {groups.map((g, i) => {
-        const t = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
-        const [shape, mark] = BLADES[i % BLADES.length];
-        const wide = n > 7 ? Math.max(0.42, 6.5 / n) : 1;
-        return (
-          <g key={g.name} className={i === open ? "pf-blade pf-blade-open" : "pf-blade"} onClick={() => onOpen(i)}
-            transform={`translate(${380 + t * 205} 372) rotate(${t * 54}) scale(${wide} ${i === open ? 1.08 : 0.9})`}>
-            <path d={shape} /><path className="pf-blade-mark" d={mark} />
-          </g>
-        );
-      })}
-      <path className="pf-tool-body" d="M130 340h500a52 52 0 0 1 0 104H130a52 52 0 0 1 0-104z" />
-      <path className="pf-tool-shine" d="M128 360h504" />
-      <path className="pf-tool-pin" d="M130 380a12 12 0 1 0 .1 0zM630 380a12 12 0 1 0 .1 0z" />
-    </svg>
-    <div className="pf-tool-name"><img src={logoMark} alt="" /><span>{name}</span></div>
-    </div>
-  );
-}
-
-export function SkillsSection({ firstName }: { firstName: string }) {
+export function SkillsSection() {
   const { editing, done } = useOwner();
   const from = useSkills();
-  const groups = groupSkills(from.data);
-  const [picked, setPicked] = useState(0);
-  const open = Math.min(picked, Math.max(0, groups.length - 1));
+  const groups = useMemo(() => groupSkills(from.data), [from.data]);
+  // Pressed stays lit. Pointed at is lit for as long as it is pointed at.
+  const [picked, setPicked] = useState<Lit | null>(null);
+  const [over, setOver] = useState<Lit | null>(null);
+  const lit = over ?? picked;
+  const pick = (l: Lit) => setPicked((old) => (isLit(old, l.group, l.i) ? null : l));
   if (!groups.length && !editing && !from.loading && !from.error) return null;
 
   const apply = async (plan: SkillPlan, note: string) => {
@@ -222,7 +221,7 @@ export function SkillsSection({ firstName }: { firstName: string }) {
   };
   const end = Math.max(-1, ...from.data.map((s) => s.order_index)) + 1;
   const taken = (name: string, self?: string) => {
-    if (name !== self && groups.some((g) => g.name.toLowerCase() === name.toLowerCase())) throw new Error(`There is already a blade called ${name}.`);
+    if (name !== self && groups.some((g) => g.name.toLowerCase() === name.toLowerCase())) throw new Error(`There is already a group called ${name}.`);
   };
   // Moving a group hands its rows and its neighbour's the same numbers in the new order.
   const move = async (i: number, to: number) => {
@@ -240,21 +239,28 @@ export function SkillsSection({ firstName }: { firstName: string }) {
   return (
     <Section
       id="skills" title="Skills" className="pf-skills"
-      intro={groups.length > 1 ? "One tool, a blade for each kind of job. Press one to open it." : undefined}
-      tools={<AddNew label="Add a blade" fields={SKILL_FIELDS} onSave={async (v) => {
+      intro={groups.length > 1 ? "One tree, a bough for each kind of work." : undefined}
+      tools={<AddNew label="Add a group" fields={SKILL_FIELDS} onSave={async (v) => {
         taken(str(v, "name"));
         await apply(planSkillGroup([], str(v, "name"), splitList(str(v, "list")), end), `${str(v, "name")} is added.`);
       }} />}
     >
       {!groups.length ? (from.loading || from.error) && <Waiting from={from} /> : (
         <div className={`pf-wrap pf-skills-body ${editing ? "pf-skills-editing" : ""}`}>
-          <PocketTool groups={groups} open={open} onOpen={setPicked} name={firstName} />
+          <SkillTree groups={groups} lit={lit} onLight={setOver} onPick={pick} />
           <ul className="pf-skill-list">
             {groups.map((g, i) => (
               <li key={g.name}>
-                <button type="button" aria-pressed={i === open} onClick={() => setPicked(i)}>
-                  <b>{g.name}</b><span>{g.rows.map((r) => r.skill_name).join(", ")}</span>
-                </button>
+                <div data-lit={lit?.group === i || undefined}>
+                  <h3>{g.name}</h3>
+                  <p>
+                    {g.rows.map((r, k) => (
+                      <button key={r.id} type="button" aria-pressed={isLit(lit, i, k)}
+                        onPointerEnter={(e) => { if (e.pointerType === "mouse") setOver({ group: i, i: k }); }} onPointerLeave={() => setOver(null)}
+                        onClick={() => pick({ group: i, i: k })}>{r.skill_name}</button>
+                    ))}
+                  </p>
+                </div>
                 <Editable
                   name={g.name} fields={SKILL_FIELDS} values={{ name: g.name, list: g.rows.map((r) => r.skill_name).join(", ") }}
                   onSave={async (v) => {
@@ -296,8 +302,8 @@ export function ProjectsSection({ drawings, saveDrawings }: { drawings: Record<s
   return (
     <Section
       id="projects" title="Projects" className="pf-projects"
-      intro={shown.length > 0 && "A few drawings from the set, and room for the next one."}
-      tools={<AddNew label="Add a drawing" fields={PROJECT_FIELDS} onSave={(v) => save.insert(
+      intro={shown.length > 0 && "A few from the set, and room for the next one."}
+      tools={<AddNew label="Add a project" fields={PROJECT_FIELDS} onSave={(v) => save.insert(
         { title: str(v, "title"), slug: slugFrom(str(v, "title")), description: str(v, "description"), language: orNull(str(v, "language")), featured: true },
         `${str(v, "title")} is added. Press Edit for its pictures and full story.`)} />}
     >
@@ -305,11 +311,10 @@ export function ProjectsSection({ drawings, saveDrawings }: { drawings: Record<s
         <div className="pf-wrap pf-sheets">
           {shown.map((p, i) => {
             const pic = drawingFor(p, drawings);
-            const [shape, measure] = DRAWINGS[pic];
             const before = shown[i - 1], after = shown[i + 1];
             return (
               <article key={p.id} className="pf-sheet">
-                <svg aria-hidden="true" viewBox="0 0 400 190"><path d={shape} /><path className="pf-measure" d={measure} /></svg>
+                <ProjectPicture project={p} drawings={drawings} />
                 <div>
                   <h3><Link to={p.slug ? `/projects/${p.slug}` : "/projects"}>{plainText(p.title)}</Link></h3>
                   <p className="pf-clamp-3">{plainText(p.tagline || p.description)}</p>
@@ -320,8 +325,8 @@ export function ProjectsSection({ drawings, saveDrawings }: { drawings: Record<s
                       <IconButton icon={ArrowLeft} label={`Move ${p.title} back`} disabled={!before || before.featured !== p.featured} onClick={act(() => save.move(at(p), at(before), `${p.title} moved back.`))} />
                       <IconButton icon={ArrowRight} label={`Move ${p.title} forward`} disabled={!after || after.featured !== p.featured} onClick={act(() => save.move(at(p), at(after), `${p.title} moved forward.`))} />
                       <IconButton icon={p.featured ? StarOff : Star} label={p.featured ? `Stop featuring ${p.title}` : `Feature ${p.title}`} onClick={act(() => save.update(p, { featured: !p.featured }, p.featured ? `${p.title} is no longer featured.` : `${p.title} is featured.`))} />
-                      <Pick className="pf-pick" label={`Drawing for ${p.title}`} value={pic} options={DRAWING_NAMES.map((d) => [d, d] as const)}
-                        onChange={(d) => act(() => saveDrawings({ ...drawings, [p.id]: d }, `${p.title} has a new drawing.`))()} />
+                      {!(p.image_url || p.images?.length) && <Pick className="pf-pick" label={`Drawing for ${p.title}`} value={pic} options={DRAWING_NAMES.map((d) => [d, d] as const)}
+                        onChange={(d) => act(() => saveDrawings({ ...drawings, [p.id]: d }, `${p.title} has a new drawing.`))()} />}
                     </div>
                   )}
                 </div>
@@ -334,7 +339,7 @@ export function ProjectsSection({ drawings, saveDrawings }: { drawings: Record<s
           </div>
         </div>
       )}
-      {from.data.length > 0 && <div className="pf-wrap pf-go-row"><GoLink to="/projects">See all {from.data.length} projects</GoLink></div>}
+      {from.data.length > 0 && <div className="pf-wrap pf-go-row pf-go-right"><GoLink to="/projects">See all {from.data.length} projects</GoLink></div>}
       {editingId && (
         <Suspense fallback={null}>
           <ProjectEditDialog projectId={editingId} open onOpenChange={(o) => { if (!o) setEditingId(null); }} onSaved={() => { void from.refetch(); }} />

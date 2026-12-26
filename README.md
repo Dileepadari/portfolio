@@ -66,8 +66,8 @@ light mode is at **[README-light.md](./README-light.md)**.
 <table>
   <tr>
     <td width="33%" valign="top">
-      <img src="./docs/screenshots/dark/01-profile.png" alt="Home page, opening on the A, D, K solid" loading="lazy">
-      <p align="center"><b>Home</b><br><sub>Opens on the solid, then a section for each side of the work, all editable in place.</sub></p>
+      <img src="./docs/screenshots/dark/01-profile.png" alt="Home page" loading="lazy">
+      <p align="center"><b>Home</b><br><sub>Opens on the cover, then a section for each side of the work, all editable in place.</sub></p>
     </td>
     <td width="33%" valign="top">
       <img src="./docs/screenshots/dark/02-projects.png" alt="Projects as drawing sheets on squared paper" loading="lazy">
@@ -125,7 +125,7 @@ Each image is its own device viewport, not a crop of the desktop layout.
 
 | | |
 |---|---|
-| [A home page of its own](#a-home-page-of-its-own) | One solid that reads A, D or K, and a theme for each section |
+| [A home page of its own](#a-home-page-of-its-own) | A portrait cover, and a theme for each section |
 | [Editable in place](#editable-in-place) | Every field, from the browser, by the admin account |
 | [Project showcase pages](#project-showcase-pages) | A full page per project, reader half and developer half |
 | [Theme-aware imagery](#theme-aware-imagery) | Every image is a dark/light pair, the light half optional |
@@ -139,9 +139,9 @@ Each image is its own device viewport, not a crop of the desktop layout.
 
 ### A home page of its own
 
-It opens on one solid shape that reads **A** from the side, **D** from the front and **K** from above. Drag it, or pick a letter. It is drawn on a plain canvas with no 3D library.
+It opens on the portrait, with a good morning, afternoon or evening behind it by the visitor's own clock. Beside it is who, what and where to write, and what A, D and K stand for.
 
-Below that, each section looks like what it is about: jobs are layers of ground, skills are the blades of a pocket tool, projects are drawing sheets, education is a ruled notebook, achievements are medals, and contact is a letter. All of it is drawn from the rows in the database, so adding a job adds a layer and adding a group of skills adds a blade.
+Below that, each section looks like what it is about: jobs are layers of ground, skills are the logos on a tree, projects are drawing sheets, education is a ruled notebook, achievements are medals, and contact is a letter. All of it is drawn from the rows in the database, so adding a job adds a layer and adding a group of skills grows a bough.
 
 ### Editable in place
 

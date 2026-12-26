@@ -99,6 +99,8 @@ export interface Experience {
   location?: string;
   description?: string[];
   technologies?: string[];
+  company_url?: string | null;
+  company_logo_url?: string | null;
   order_index: number;
 }
 

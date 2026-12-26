@@ -106,6 +106,12 @@ export const adminApi = {
     return body.data as T;
   },
 
+  /** Fetches a company's logo from its website and keeps a copy. Null when the site has none. */
+  siteLogo: async (url: string): Promise<string | null> => {
+    const body = await call('/site-logo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+    return (body.url as string) ?? null;
+  },
+
   upload: async (file: File, opts: { fileType: 'images' | 'documents'; fileName?: string }): Promise<string> => {
     const fileName = opts.fileName || `${crypto.randomUUID()}-${safeFileName(file.name)}`;
     const buffer = await file.arrayBuffer();
