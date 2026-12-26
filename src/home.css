@@ -249,7 +249,10 @@
   /* The logo stands beside the name and the dates together. */
   .pf-layer-who { display: flex; align-items: center; gap: 0.9rem; flex: 0 1 27rem; min-width: 0; align-self: flex-start; }
   .pf-layer-who > div { min-width: 0; }
-  .pf-layer-who img { flex: none; align-self: flex-start; width: clamp(3.5rem, 3rem + 1.4vw, 4.4rem); aspect-ratio: 1; padding: 0.45rem; border-radius: 14px; background: #ffffff; object-fit: contain; box-shadow: 0 1px 4px rgb(43 26 64 / 0.16); }
+  .pf-layer-who img { flex: none; width: clamp(4.4rem, 3.6rem + 2.2vw, 5.8rem); aspect-ratio: 1; border-radius: 14px; object-fit: contain; }
+  .pf-layer-who img[data-wide] { padding: 0.45rem; background: #ffffff; }
+  /* A dark logo with nothing behind it would be lost here. */
+  .dark .pf-layer-who img { background: #ffffff; }
   .pf .pf-layer-who a { text-decoration-thickness: 2px; }
   .pf-layer h3 { font-size: clamp(1.25rem, 1rem + 1.1vw, 2.05rem); line-height: 1.15; }
   .pf-layer-text { flex: 1 1 22rem; min-width: 0; }

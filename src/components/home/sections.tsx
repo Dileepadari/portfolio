@@ -119,7 +119,10 @@ function Layer({ job, n, children }: { job: Experience; n: number; children: Rea
       </svg>
       <div className="pf-wrap pf-layer-body">
         <div className="pf-layer-who">
-          {job.company_logo_url && <img src={job.company_logo_url} alt="" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.hidden = true; }} />}
+          {job.company_logo_url && <img src={job.company_logo_url} alt="" loading="lazy" decoding="async" 
+            // A logo that is one long word gets a tile, so it takes up as much room as the square ones.
+            onLoad={(e) => { const i = e.currentTarget; i.toggleAttribute("data-wide", i.naturalWidth > i.naturalHeight * 1.6); }}
+            onError={(e) => { e.currentTarget.hidden = true; }} />}
           <div>
             <h3>{job.company_url ? <a href={job.company_url} target="_blank" rel="noopener noreferrer">{name}</a> : name}</h3>
             <p className="pf-when">{plainText(job.duration)}</p>
