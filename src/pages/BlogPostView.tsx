@@ -272,7 +272,7 @@ export function BlogPostView() {
                   size="sm"
                   onClick={toggleLike}
                   disabled={likeLoading}
-                  className={`flex items-center gap-2 ${isLiked ? 'text-red-500 hover:text-red-600' : 'text-muted-foreground hover:text-foreground'}`}
+                  className={`flex items-center gap-2 ${isLiked ? 'text-destructive hover:text-destructive' : 'text-muted-foreground hover:text-foreground'}`}
                 >
                   <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
                   <span>{likeCount}</span>
@@ -485,7 +485,7 @@ function CommentCard({
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-muted-foreground hover:text-red-500"
+                        className="text-muted-foreground hover:text-destructive"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -501,7 +501,7 @@ function CommentCard({
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
                         <AlertDialogAction
                           onClick={() => onDelete(comment.id)}
-                          className="bg-red-500 hover:bg-red-600"
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         >
                           Delete
                         </AlertDialogAction>

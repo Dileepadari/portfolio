@@ -15,6 +15,7 @@ import type { Database } from '@/integrations/supabase/types';
 import { forgetOwnComment, getVisitorId, rememberOwnComment } from '@/lib/visitor';
 import { adminApi } from '@/lib/adminApi';
 import { useAdmin } from '@/hooks/useAdmin';
+import type { HomeText } from '@/lib/homeContent';
 
 // Types
 export interface PersonalHighlight {
@@ -715,7 +716,7 @@ export function useCourses() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchCourses = async () => {
+  const fetchCourses = useCallback(async () => {
     try {
       setLoading(true);
       const { data: result, error } = await supabase
@@ -730,11 +731,11 @@ export function useCourses() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchCourses();
-  }, []);
+  }, [fetchCourses]);
 
   return { data, loading, error, refetch: fetchCourses };
 }
@@ -951,6 +952,8 @@ export interface SiteSettings {
   auth_title?: string;
   auth_description?: string;
   admin_quick_links?: AdminQuickLink[];
+  /** The home page's own lines; see lib/homeContent. */
+  home?: Partial<HomeText>;
 }
 
 const SITE_SETTINGS_DEFAULTS: SiteSettings = {

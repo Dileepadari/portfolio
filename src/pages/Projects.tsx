@@ -187,13 +187,13 @@ export function Projects() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="pf-wrap pf-page">
         <div className="fade-in">
           {/* Header with Stats */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
+          <div className="pf-page-head">
             <div>
-              <h1 className="text-3xl font-bold mb-2 text-foreground">Projects & Repositories</h1>
-              <p className="text-muted-foreground text-lg mb-4">Building the future, one commit at a time</p>
+              <h1>Projects</h1>
+              <p className="mb-3">Every drawing in the set, from the first ones to the latest.</p>
               
               {/* Stats */}
               <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
@@ -219,11 +219,11 @@ export function Projects() {
             </div>
             {isAdmin && (
               <Button 
-                className="mt-4 sm:mt-0 bg-green-600 hover:bg-green-700 text-white"
+                className="shrink-0"
                 onClick={() => setAddingProject(true)}
               >
                 <Plus className="w-4 h-4 mr-2" />
-                New repository
+                New project
               </Button>
             )}
           </div>
@@ -232,7 +232,7 @@ export function Projects() {
           {featuredProjects.length > 0 && (
             <div className="mb-8">
               <h2 className="text-xl font-semibold mb-4 flex items-center text-foreground">
-                <Star className="w-5 h-5 mr-2 text-yellow-400" />
+                <Star className="w-5 h-5 mr-2 text-pf-gold" />
                 Featured Projects
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -293,7 +293,7 @@ export function Projects() {
                 <div className="relative">
                   <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
                   <Input
-                    placeholder="Find a repository..."
+                    placeholder="Find a project..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="pl-10 bg-muted border-border"
@@ -390,7 +390,7 @@ export function Projects() {
           {filteredProjects.length === 0 && (
             <div className="text-center py-12">
               <FolderOpen className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold mb-2">No repositories found</h3>
+              <h3 className="text-lg font-semibold mb-2">No projects found</h3>
               <p className="text-muted-foreground">Try adjusting your search or filter criteria</p>
             </div>
           )}
@@ -522,7 +522,7 @@ function ProjectCard({ project, featured = false, isAdmin = false, onEdit, onDel
     // h-full + flex column: the grid gives every cell the height of the tallest
     // card in its row, and this makes the card actually fill it instead of
     // stopping at its own content and leaving a ragged bottom edge.
-    <Card className={`flex h-full flex-col bg-card border-border hover:border-primary transition-all duration-200 group ${featured ? 'ring-1 ring-yellow-400/20' : ''}`}>
+    <Card className={`flex h-full flex-col bg-card border-border hover:border-primary transition-all duration-200 group ${featured ? 'ring-1 ring-primary/20' : ''}`}>
       {/* bg-muted/40 rather than transparent: with a contained image there
           is always some letterboxing, and it should look like a frame rather
           than a hole in the card. */}
@@ -599,7 +599,7 @@ function ProjectCard({ project, featured = false, isAdmin = false, onEdit, onDel
                   />
                 )}
                 {project.is_contributed && <Globe className="w-3 h-3 sm:w-4 sm:h-4 text-muted-foreground flex-shrink-0" />}
-                {featured && <Star className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-400 fill-current flex-shrink-0" />}
+                {featured && <Star className="w-3 h-3 sm:w-4 sm:h-4 text-pf-gold fill-current flex-shrink-0" />}
               </h3>
               
               {/* GitHub and Live Links */}
@@ -638,7 +638,7 @@ function ProjectCard({ project, featured = false, isAdmin = false, onEdit, onDel
                 to a uniform length gets most of the way there; this is what
                 holds once somebody edits one. */}
             <p
-              className="mb-3 line-clamp-3 min-h-[3.75rem] text-justify text-xs leading-relaxed text-muted-foreground sm:min-h-[4.125rem] sm:text-sm"
+              className="mb-3 line-clamp-3 min-h-[3.75rem] text-xs leading-relaxed text-muted-foreground sm:min-h-[4.125rem] sm:text-sm"
               title={project.description}
               dangerouslySetInnerHTML={{ __html: sanitizeHtml(project.description) }}
             />

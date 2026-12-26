@@ -108,34 +108,31 @@ export function Blog() {
   if (error) {
     return (
       <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
-        <div className="text-lg text-red-500">Error loading blog posts: {error}</div>
+        <div className="text-lg text-destructive">Error loading blog posts: {error}</div>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 fade-in">
+      <div className="pf-wrap pf-page fade-in">
         {/* Header */}
-        <div className="text-center mb-8">
-          <div className="flex justify-between items-center mb-4">
-            <h1 className="text-3xl sm:text-4xl font-bold text-foreground">
-              Blog & Articles
-            </h1>
+        <div className="pf-page-head">
+          <div>
+            <h1>Writing</h1>
+            <p>What I learned while building things, here and in other magazines.</p>
+          </div>
             {isAdmin && (
               <Button onClick={() => setShowAddForm(true)} className="flex items-center gap-2">
                 <Plus className="w-4 h-4" />
                 Add New Post
               </Button>
             )}
-          </div>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Sharing insights, experiences, and lessons learned from my journey in software development
-          </p>
         </div>
 
-        {/* Featured Posts */}
-        {featuredPosts.length > 0 && (
+        {/* Featured posts are the newest ones. With only a few articles that is
+            the same list twice, so they wait until there are enough. */}
+        {blogPosts.length > 6 && featuredPosts.length > 0 && (
           <section className="mb-12">
             <h2 className="text-2xl font-bold text-foreground mb-6 flex items-center gap-2">
               <TrendingUp className="w-6 h-6 text-primary" />
@@ -291,12 +288,12 @@ function FeaturedPostCard({ post, isAdmin, onEdit, onDelete, navigate }: Feature
             unwrappable line, which overflowed a 360px phone by 21px. */}
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <Badge className="bg-yellow-400/10 text-yellow-400 border-yellow-400/20">Featured</Badge>
+            <Badge className="bg-pf-gold/10 text-pf-gold border-pf-gold/30">Featured</Badge>
             <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20">
               {firstTag}
             </Badge>
             {post.external_link && (
-              <Badge variant="outline" className="bg-blue-500/10 text-blue-500 border-blue-500/20 flex items-center gap-1">
+              <Badge variant="outline" className="bg-primary/5 text-primary border-primary/25 flex items-center gap-1">
                 <ExternalLink className="w-3 h-3" />
                 External
               </Badge>
@@ -321,7 +318,7 @@ function FeaturedPostCard({ post, isAdmin, onEdit, onDelete, navigate }: Feature
                     variant="ghost"
                     size="sm"
                     onClick={(e) => e.stopPropagation()}
-                    className="h-7 w-7 p-0 text-muted-foreground hover:text-red-500"
+                    className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="w-3 h-3" />
                   </Button>
@@ -337,7 +334,7 @@ function FeaturedPostCard({ post, isAdmin, onEdit, onDelete, navigate }: Feature
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={() => onDelete(post.id)}
-                      className="bg-red-500 hover:bg-red-600"
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                     >
                       Delete
                     </AlertDialogAction>
@@ -420,7 +417,7 @@ function BlogPostCard({ post, isAdmin, onEdit, onDelete, navigate }: BlogPostCar
               {firstTag}
             </Badge>
             {post.external_link && (
-              <Badge variant="outline" className="bg-blue-500/10 text-blue-500 border-blue-500/20 flex items-center gap-1">
+              <Badge variant="outline" className="bg-primary/5 text-primary border-primary/25 flex items-center gap-1">
                 <ExternalLink className="w-3 h-3" />
                 External
               </Badge>
@@ -445,7 +442,7 @@ function BlogPostCard({ post, isAdmin, onEdit, onDelete, navigate }: BlogPostCar
                     variant="ghost"
                     size="sm"
                     onClick={(e) => e.stopPropagation()}
-                    className="h-7 w-7 p-0 text-muted-foreground hover:text-red-500"
+                    className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="w-3 h-3" />
                   </Button>
@@ -461,7 +458,7 @@ function BlogPostCard({ post, isAdmin, onEdit, onDelete, navigate }: BlogPostCar
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={() => onDelete(post.id)}
-                      className="bg-red-500 hover:bg-red-600"
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                     >
                       Delete
                     </AlertDialogAction>

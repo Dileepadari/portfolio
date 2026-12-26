@@ -177,7 +177,7 @@ export function ProjectDetail() {
       {/* ---------------------------------------------------------------- */}
       {/* Hero.                                                             */}
       {/*                                                                   */}
-      <div className="mx-auto max-w-5xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
+      <div className="pf-wrap pf-page space-y-12">
         <Button asChild variant="ghost" size="sm" className="-ml-2">
           <Link to="/projects">
             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -192,7 +192,7 @@ export function ProjectDetail() {
               <Badge variant="secondary">{project.category}</Badge>
             )}
             {project.featured && (
-              <Badge variant="outline" className="border-yellow-400/40 text-yellow-500">
+              <Badge variant="outline" className="border-pf-gold/40 text-pf-gold">
                 <Star className="mr-1 h-3 w-3 fill-current" />
                 Featured
               </Badge>

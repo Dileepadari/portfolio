@@ -8,6 +8,7 @@
  * @module auth
  */
 
+import logoMark from "@/assets/logo-mark.png";
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -16,7 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/hooks/useAuth';
-import { LogIn, ArrowLeft, Github } from 'lucide-react';
+import { LogIn, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useSiteSettings } from '@/hooks/usePortfolioData';
 import { sanitizeHtml } from '@/lib/utils';
@@ -65,7 +66,7 @@ export function Auth() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
+    <div className="min-h-[70vh] flex items-center justify-center p-4 bg-background">
       <div className="w-full max-w-md space-y-6 scale-in">
         <div className="text-center">
           <Button
@@ -77,7 +78,7 @@ export function Auth() {
             Back to Portfolio
           </Button>
           <div className="flex items-center justify-center mb-2">
-            <Github className="w-8 h-8 text-foreground" />
+            <img src={logoMark} alt="" className="w-14 h-14 dark:brightness-0 dark:invert" />
           </div>
           <h1
             className="text-2xl font-bold text-foreground"
@@ -92,7 +93,7 @@ export function Auth() {
           <CardHeader>
             <CardTitle className="text-foreground text-center flex items-center justify-center gap-2">
               <LogIn className="w-5 h-5" />
-              Authentication
+              Sign in
             </CardTitle>
           </CardHeader>
           <CardContent>

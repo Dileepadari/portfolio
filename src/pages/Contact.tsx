@@ -15,7 +15,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { usePersonalInfo } from "@/hooks/usePortfolioData";
+import { usePersonalInfo, useSiteSettings } from "@/hooks/usePortfolioData";
+import { homeText } from "@/lib/homeContent";
 import { useAdmin } from "@/hooks/useAdmin";
 import { Mail, Phone, MapPin, Send, MessageCircle, Calendar, Clock, CheckSquare, Info, Eye, Trash2, CheckCheck, ExternalLink, Ban } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -28,6 +29,8 @@ export default function Contact() {
     "Get in touch about work, collaboration or a project."
   );
   const { data: personalInfo } = usePersonalInfo();
+  const { settings } = useSiteSettings();
+  const text = homeText(settings.home);
   const { toast } = useToast();
   const { createMessage, data: contactMessages, loading: messagesLoading, updateMessage, deleteMessage } = useContactMessages();
   const {
@@ -226,13 +229,13 @@ export default function Contact() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'unread': return 'bg-red-500';
-      case 'read': return 'bg-yellow-500';
-      case 'replied': return 'bg-green-500';
-      case 'pending': return 'bg-red-500';
-      case 'accepted': return 'bg-blue-500';
-      case 'declined': return 'bg-gray-500';
-      default: return 'bg-gray-500';
+      case 'unread': return 'bg-[#9b2a22]';
+      case 'read': return 'bg-[#6b5a7d]';
+      case 'replied': return 'bg-[#2f6b4a]';
+      case 'pending': return 'bg-[#9b2a22]';
+      case 'accepted': return 'bg-[#2f6b4a]';
+      case 'declined': return 'bg-[#6b5a7d]';
+      default: return 'bg-[#6b5a7d]';
     }
   };
 
@@ -263,7 +266,7 @@ export default function Contact() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in">
+      <div className="pf-wrap pf-page fade-in">
         {/* Admin Panel */}
         {isAdmin && (
           <div className="mb-8 space-y-6">
@@ -285,7 +288,7 @@ export default function Contact() {
                     taskRequests.map((request) => (
                       <Card
                         key={request.id}
-                        className="p-4 hover:bg-muted/50 transition-colors border-l-4 border-l-blue-500 cursor-pointer"
+                        className="p-4 hover:bg-muted/50 transition-colors border-l-4 border-l-primary cursor-pointer"
                         onClick={() => setViewingItem({ kind: 'taskRequest', item: request })}
                       >
                         <div className="flex items-start justify-between gap-4">
@@ -348,7 +351,7 @@ export default function Contact() {
                                 <Button
                                   size="sm"
                                   onClick={() => handleSendToWorkOs(request)}
-                                  className="h-8 px-3 bg-blue-600 hover:bg-blue-700"
+                                  className="h-8 px-3 "
                                   title="Mark as sent to WorkOS"
                                 >
                                   <ExternalLink className="w-3 h-3 mr-1" />
@@ -369,7 +372,7 @@ export default function Contact() {
                               size="sm"
                               variant="outline"
                               onClick={() => setDeletingItem({ id: request.id, kind: 'taskRequest' })}
-                              className="h-8 px-2 text-red-500 hover:text-red-700"
+                              className="h-8 px-2 text-destructive"
                               title="Delete"
                             >
                               <Trash2 className="w-3 h-3" />
@@ -468,7 +471,7 @@ export default function Contact() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => setDeletingItem({ id: message.id, kind: 'message' })}
-                                className="h-8 px-2 text-red-500 hover:text-red-700"
+                                className="h-8 px-2 text-destructive"
                                 title="Delete"
                               >
                                 <Trash2 className="w-3 h-3" />
@@ -486,12 +489,11 @@ export default function Contact() {
         )}
 
         {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-foreground mb-4">Let's Discuss Ideas</h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Have a project in mind? Want to collaborate? Or just want to say hello? 
-            I'd love to hear from you!
-          </p>
+        <div className="pf-page-head">
+          <div>
+            <h1>{text.letterTitle}</h1>
+            {text.letterLine && <p>{text.letterLine}</p>}
+          </div>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-8">
@@ -936,7 +938,7 @@ export default function Contact() {
                   <Button
                     size="sm"
                     variant="outline"
-                    className="text-red-500 hover:text-red-700"
+                    className="text-destructive"
                     onClick={() => { setDeletingItem({ id: viewingItem.item.id, kind: 'message' }); setViewingItem(null); }}
                   >
                     <Trash2 className="w-4 h-4 mr-2" />
@@ -1017,7 +1019,7 @@ export default function Contact() {
                     <>
                       <Button
                         size="sm"
-                        className="bg-blue-600 hover:bg-blue-700"
+                        className=""
                         onClick={() => { handleSendToWorkOs(viewingItem.item as TaskRequest); setViewingItem(null); }}
                       >
                         <ExternalLink className="w-4 h-4 mr-2" />
@@ -1036,7 +1038,7 @@ export default function Contact() {
                   <Button
                     size="sm"
                     variant="outline"
-                    className="text-red-500 hover:text-red-700"
+                    className="text-destructive"
                     onClick={() => { setDeletingItem({ id: viewingItem.item.id, kind: 'taskRequest' }); setViewingItem(null); }}
                   >
                     <Trash2 className="w-4 h-4 mr-2" />
@@ -1065,7 +1067,7 @@ export default function Contact() {
               </AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleDeleteItem}
-                className="bg-red-500 hover:bg-red-600 focus:ring-red-500"
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
                 Delete
               </AlertDialogAction>

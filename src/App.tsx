@@ -17,7 +17,7 @@ import { Assistant } from "@completeos/ui";
 import { session, GATEWAY_URL } from "@/lib/session";
 import { useAdmin } from "@/hooks/useAdmin";
 import { Layout } from "./layouts/Layout";
-import { Profile } from "./pages/Profile";
+import { Home } from "./pages/Home";
 import {
   BlogPostViewSkeleton,
   BlogSkeleton,
@@ -83,7 +83,7 @@ function PortfolioAssistant() {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ThemeProvider defaultTheme="dark" storageKey="portfolio-theme">
+    <ThemeProvider defaultTheme="light" storageKey="portfolio-theme">
       <TooltipProvider>
         <Toaster />
         <Sonner />
@@ -92,7 +92,7 @@ const App = () => (
             <Routes>
               {/* The landing page is not lazy: it is what most visits are for,
                   and a chunk request in front of it is a wasted round trip. */}
-              <Route path="/" element={<Profile />} />
+              <Route path="/" element={<Home />} />
 
               {/* Each route falls back to its own skeleton rather than a shared
                   spinner, so the layout does not jump when the chunk lands. */}

@@ -9,29 +9,12 @@
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { HeroCardSkeleton, SectionCardSkeleton, GridSkeleton, ListRowCardSkeleton } from "./primitives";
-
-export function ProfileSkeleton() {
-  return (
-    <div className="min-h-screen bg-background text-foreground">
-      <div className="max-w-7xl mx-auto p-3 sm:p-6 space-y-6">
-        <HeroCardSkeleton />
-        <SectionCardSkeleton lines={4} />
-        <SectionCardSkeleton lines={3} />
-        <SectionCardSkeleton lines={3} />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <SectionCardSkeleton lines={2} />
-          <SectionCardSkeleton lines={2} />
-        </div>
-      </div>
-    </div>
-  );
-}
+import { SectionCardSkeleton, GridSkeleton, ListRowCardSkeleton } from "./primitives";
 
 export function ProjectsSkeleton() {
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <div className="pf-wrap pf-page space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="space-y-2">
             <Skeleton className="h-8 w-72" />
@@ -51,10 +34,10 @@ export function ProjectsSkeleton() {
 export function BlogSkeleton() {
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-8">
-        <div className="space-y-2 text-center">
-          <Skeleton className="mx-auto h-9 w-64" />
-          <Skeleton className="mx-auto h-5 w-96 max-w-full" />
+      <div className="pf-wrap pf-page space-y-8">
+        <div className="space-y-2">
+          <Skeleton className="h-9 w-64" />
+          <Skeleton className="h-5 w-96 max-w-full" />
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <ListRowCardSkeleton />
@@ -116,7 +99,7 @@ export function ProjectDetailSkeleton() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Skeleton className="h-56 w-full sm:h-72 lg:h-80" />
-      <div className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+      <div className="pf-wrap pf-page space-y-8">
         <div className="space-y-3">
           <Skeleton className="h-9 w-2/3" />
           <Skeleton className="h-5 w-1/2" />

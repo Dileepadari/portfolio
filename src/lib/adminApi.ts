@@ -37,7 +37,9 @@ async function call(path: string, init: RequestInit = {}) {
 
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(body.error || `Request failed (${res.status})`);
+    // The gateway names the field that was wrong; `error` alone is only a code.
+    const field = body.fields?.[0]?.message;
+    throw new Error(field || body.message || body.error || `Request failed (${res.status})`);
   }
   return body;
 }

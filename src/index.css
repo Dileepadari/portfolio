@@ -1,9 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap');
 
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "./home.css";
 /* Tailwind v4 does not scan node_modules; point it at the shared UI source. */
 @source "../../../packages/ui/src";
-@import "tw-animate-css";
 
 /* Tailwind v4 has no JS config file - dark mode is a variant targeting the
    .dark class (same behavior as the old darkMode: ["class"] JS config). */
@@ -29,6 +30,7 @@
   --color-popover-foreground: hsl(var(--popover-foreground));
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
+  --color-pf-gold: var(--pf-gold-text);
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -48,51 +50,50 @@
 }
 
 @layer base {
+  /* Violet from the logo on white, with gold as the second colour. */
   :root {
-    /* Light theme colors */
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 267 42% 18%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 267 42% 18%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222.2 84% 4.9%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96%;
-    --accent-foreground: 222.2 84% 4.9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
+    --popover-foreground: 267 42% 18%;
+    --primary: 269 48% 28%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 266 50% 95%;
+    --secondary-foreground: 267 42% 18%;
+    --muted: 266 50% 97%;
+    --muted-foreground: 266 18% 38%;
+    --accent: 266 44% 93%;
+    --accent-foreground: 267 42% 18%;
+    --destructive: 3 71% 41%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 263 38% 86%;
+    --input: 263 28% 72%;
+    --ring: 267 43% 44%;
     --radius: 0.5rem;
   }
 
   .dark {
-    /* Dark theme colors */
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 84% 4.9%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 94.1%;
+    --background: 266 29% 9%;
+    --foreground: 263 47% 93%;
+    --card: 263 31% 15%;
+    --card-foreground: 263 47% 93%;
+    --popover: 263 31% 15%;
+    --popover-foreground: 263 47% 93%;
+    --primary: 265 62% 80%;
+    --primary-foreground: 267 42% 18%;
+    --secondary: 264 32% 21%;
+    --secondary-foreground: 263 47% 93%;
+    --muted: 264 28% 17%;
+    --muted-foreground: 264 24% 75%;
+    --accent: 264 32% 24%;
+    --accent-foreground: 263 47% 93%;
+    --destructive: 5 100% 79%;
+    --destructive-foreground: 267 42% 12%;
+    --border: 264 24% 30%;
+    --input: 264 24% 42%;
+    --ring: 265 62% 80%;
   }
 }
 
@@ -103,8 +104,7 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-family: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   }
 
   /* Entrance animations, used throughout with staggered animationDelay for

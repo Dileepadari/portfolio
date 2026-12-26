@@ -10,28 +10,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
-export function HeroCardSkeleton() {
-  return (
-    <Card className="mb-6 bg-card border-border">
-      <CardContent className="p-4 sm:p-6 lg:p-8">
-        <div className="flex flex-col lg:flex-row gap-6 items-center">
-          <Skeleton className="h-32 w-32 sm:h-48 sm:w-48 lg:h-64 lg:w-64 shrink-0 rounded-full" />
-          <div className="w-full space-y-4 text-center lg:text-left">
-            <Skeleton className="mx-auto lg:mx-0 h-8 w-64" />
-            <Skeleton className="mx-auto lg:mx-0 h-5 w-full max-w-md" />
-            <Skeleton className="mx-auto lg:mx-0 h-5 w-3/4 max-w-md" />
-            <div className="flex flex-wrap justify-center lg:justify-start gap-3 pt-2">
-              <Skeleton className="h-9 w-24 rounded-md" />
-              <Skeleton className="h-9 w-24 rounded-md" />
-              <Skeleton className="h-9 w-24 rounded-md" />
-            </div>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
 export function SectionCardSkeleton({ lines = 3 }: { lines?: number }) {
   return (
     <Card className="bg-card border-border">

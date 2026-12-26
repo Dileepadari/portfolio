@@ -250,11 +250,13 @@ All three require a portfolio admin grant, checked by the gateway's `requireApp`
 ```
 src/
   pages/          one file per route
-  components/     app components; components/ui is vendored shadcn/ui
+  components/     app components; components/ui is vendored shadcn/ui,
+                  components/home is the landing page
   hooks/          usePortfolioData (public reads), useManagement (admin lists),
-                  useAuth, useAdmin, useDocumentMeta, useHighlightTheme
+                  useAuth, useAdmin, useDocumentMeta, useHighlightTheme,
+                  useOwner (editing or viewing, undo), useRows (saves with undo)
   lib/            adminApi (all writes), session, visitor, themedSource,
-                  utils (incl. sanitizeHtml), colorPalettes, projectCategories
+                  utils (incl. sanitizeHtml), homeContent, projectCategories
   providers/      ThemeProvider
   integrations/   the generated PostgREST types and the client
   layouts/        Layout, the shared chrome
@@ -267,7 +269,7 @@ other own source file carries a module docblock, per [docs/COMMENT_STYLE.md](./d
 
 | Path | Page | Notes |
 |---|---|---|
-| `/` | `Profile` | eager, it is the landing page |
+| `/` | `Home` | eager, it is the landing page |
 | `/projects` | `Projects` | lazy |
 | `/projects/:slug` | `ProjectDetail` | lazy, the showcase page |
 | `/blog` | `Blog` | lazy |
@@ -281,12 +283,36 @@ Every route except `/` is code-split, which is what keeps the entry bundle insid
 
 ## Theming
 
-Light, dark and system, cycled by the toggle in the header. The choice is stored under
-`vite-ui-theme` in `localStorage`, and `ThemeProvider` exposes both `theme` (what was chosen,
+Light, dark and system, cycled by the toggle in the header, starting in light. The choice is stored
+under `portfolio-theme` in `localStorage`, and `ThemeProvider` exposes both `theme` (what was chosen,
 possibly `"system"`) and `resolvedTheme` (what is actually on screen).
 
 **Anything picking an asset per theme must read `resolvedTheme`.** Comparing `theme` against
 `"dark"`/`"light"` silently fails for every visitor on the default.
+
+The colours are fixed: the violet is the one in the logo. `src/index.css` holds the tokens the
+shadcn components read, and `src/home.css` holds the `--pf-*` variables for the home page, the menu
+and the owner's bar, each set once for light and once for dark. There used to be a palette picker in
+the header. It recoloured only some of the page, so it was removed with the redesign.
+
+## The home page
+
+`src/pages/Home.tsx` puts the sections in order; `src/components/home/` holds the pieces.
+
+- **`solid.ts`** cuts D, A and K through a cube and keeps the surface cells that are left. It draws
+  them with a depth buffer, coarse while turning and fine once it stops. A test checks that all
+  three letters can still be read, because a small change to one letter can cut a corner off another.
+- **`sections.tsx`** has one component per table. A section with no rows is left out for visitors.
+- **`Editable.tsx`** is the pencil, the arrows and the form. It renders nothing unless
+  `useOwner().editing` is true.
+- **`useRows`** does the saving and keeps the way back for Undo. Undo of a delete adds the row again
+  under a new id.
+- **`homeContent.ts`** works out what a save has to write: the fewest rows for a move, and which
+  skills to add, change or remove when a group is edited as one list.
+
+The lines with no table of their own (the opening line, what A, D and K stand for, the words on the
+letter, and hand-picked project drawings) are one JSON value in `site_settings` under the key `home`.
+Until it is saved once, the defaults in `homeContent.ts` are shown.
 
 ## Markdown rendering and sanitising
 
@@ -362,6 +388,9 @@ What the suites pin:
 
 | File | Guards |
 |---|---|
+| `src/lib/homeContent.test.ts` | that a move or a skills edit writes only the rows it has to |
+| `src/components/home/solid.test.ts` | that the solid still reads as A, D and K |
+| `src/components/home/Editable.test.tsx` | no edit controls for visitors, and a failed save keeps what was typed |
 | `src/lib/utils.test.ts` | the inline sanitiser, including the unwrap bypass |
 | `src/lib/visitor.test.ts` | that comment ownership is answered locally, not from server ids |
 | `src/lib/adminApi.test.ts` | filename normalisation before it becomes a header and a path |

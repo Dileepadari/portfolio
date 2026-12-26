@@ -127,6 +127,7 @@ Each image is its own device viewport, not a crop of the desktop layout.
 
 | | |
 |---|---|
+| [A home page of its own](#a-home-page-of-its-own) | One solid that reads A, D or K, and a theme for each section |
 | [Editable in place](#editable-in-place) | Every field, from the browser, by the admin account |
 | [Project showcase pages](#project-showcase-pages) | A full page per project, reader half and developer half |
 | [Theme-aware imagery](#theme-aware-imagery) | Every image is a dark/light pair, the light half optional |
@@ -134,15 +135,21 @@ Each image is its own device viewport, not a crop of the desktop layout.
 | [Uploads, not commits](#uploads-not-commits) | Resume, avatar and screenshots are uploaded, not bundled |
 | [Blog with comments](#blog-with-comments) | Markdown posts, threaded comments, per-visitor likes |
 | [Split bundles](#split-bundles) | The landing page does not carry the rest of the site |
-| [Light and dark](#light-and-dark) | Both, remembered, defaulting to the OS |
+| [Light and dark](#light-and-dark) | Both, remembered, starting in light |
 
 ---
 
+### A home page of its own
+
+It opens on one solid shape that reads **A** from the side, **D** from the front and **K** from above. Drag it, or pick a letter. It is drawn on a plain canvas with no 3D library.
+
+Below that, each section looks like what it is about: jobs are layers of ground, skills are the blades of a pocket tool, projects are drawing sheets, education is a ruled notebook, achievements are medals, and contact is a letter. All of it is drawn from the rows in the database, so adding a job adds a layer and adding a group of skills adds a blade.
+
 ### Editable in place
 
-Sign in as the admin account and edit controls appear inline on whatever you are looking at. Writes go through the ecosystem gateway, which holds the privileged credentials and checks that your account carries a portfolio admin grant; the browser never has write access to the database. The access token it uses is held in memory only, and the refresh token is an HttpOnly cookie, so nothing reusable is left in web storage.
+Sign in as the admin account and edit controls appear inline on whatever you are looking at. On the home page a pencil opens the form where the thing stands, the arrows change the order, and the last change can be undone. The eye in the top bar shows the page as a visitor sees it. Writes go through the ecosystem gateway, which holds the privileged credentials and checks that your account carries a portfolio admin grant; the browser never has write access to the database. The access token it uses is held in memory only, and the refresh token is an HttpOnly cookie, so nothing reusable is left in web storage.
 
-**Using it:** **Sign In**, then the pencil icons. Every table the gateway will accept is named explicitly in an allowlist, so a new table is a deliberate act rather than an accident.
+**Using it:** **Owner sign in** at the foot of the page, then the pencil icons. Every table the gateway will accept is named explicitly in an allowlist, so a new table is a deliberate act rather than an accident.
 
 ### Project showcase pages
 
@@ -168,7 +175,7 @@ Thumbnails are lazy; the full-size view is not mounted at all until something is
 
 The resume PDF and the profile avatar used to be `import`ed from `src/assets`, so replacing either meant a commit and a deploy. Both are columns now, with the bundled file as the fallback when the column is empty. Uploads go through the same admin gateway to a self-hosted CDN.
 
-**Using it:** **Profile > edit**. The resume field takes a PDF; leave it empty to keep serving the bundled copy.
+**Using it:** the photo is under the pencil beside it, and the resume is in the contact details at the foot of the home page. The resume field takes a PDF; leave it empty to keep serving the bundled copy.
 
 ### Blog with comments
 
@@ -180,7 +187,7 @@ Only the landing page is in the entry chunk. Every other route, and the ~500kB m
 
 ### Light and dark
 
-Both, with the choice remembered per browser and the default following the operating system.
+Both, with the choice remembered per browser. A first visit is light; the button in the header goes on to dark, then to whatever the operating system says.
 
 ## Architecture in one paragraph
 
