@@ -138,7 +138,7 @@
   .pf-logo img { width: clamp(126px, 118px + 2.2vw, 150px); height: auto; }
   @media (max-width: 359px) { .pf-logo img { width: 104px; } }
   .dark .pf-only-light, html:not(.dark) .pf-only-dark { display: none; }
-  .pf-links { display: none; align-items: center; gap: clamp(1rem, 1.9vw, 1.8rem); font-weight: 700; white-space: nowrap; }
+  .pf-links { display: none; align-items: center; gap: clamp(2rem, 3.4vw, 3.25rem); font-weight: 700; white-space: nowrap; }
   .pf-links a, .pf-resume { padding-block: 0.6rem; text-decoration: none !important; }
   .pf-links a { background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.35rem) / 0 3px no-repeat; }
   .pf-links a:hover, .pf-links a[aria-current] { background-size: 100% 3px; }
