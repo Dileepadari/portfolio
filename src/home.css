@@ -132,9 +132,11 @@
   /* ---- menu ---- */
 
   .pf-header { position: sticky; top: 0; z-index: 40; color: var(--pf-ink); background: color-mix(in srgb, var(--pf-page) 58%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: 0 1px 0 color-mix(in srgb, var(--pf-ink) 12%, transparent); font-size: clamp(1rem, 0.955rem + 0.19vw, 1.125rem); }
-  .pf-header-row { display: flex; align-items: center; gap: clamp(0.5rem, 1.2vw, 1rem); min-height: var(--pf-head); }
-  .pf-logo { flex: none; margin-right: auto; }
+  .pf-header-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: var(--pf-head); }
+  .pf-header-end { display: flex; align-items: center; gap: clamp(0.5rem, 1.2vw, 1rem); }
+  .pf-logo { flex: none; }
   .pf-logo img { width: clamp(126px, 118px + 2.2vw, 150px); height: auto; }
+  @media (max-width: 359px) { .pf-logo img { width: 104px; } }
   .dark .pf-only-light, html:not(.dark) .pf-only-dark { display: none; }
   .pf-links { display: none; align-items: center; gap: clamp(1rem, 1.9vw, 1.8rem); font-weight: 700; white-space: nowrap; }
   .pf-links a, .pf-resume { padding-block: 0.6rem; text-decoration: none !important; }
@@ -156,8 +158,10 @@
     .pf-links { display: flex; }
     .pf-resume { display: block; }
     .pf-menu-btn, .pf-drawer { display: none; }
-    .pf-logo { margin-right: 1.4rem; }
-    .pf-links { margin-right: auto; }
+    /* The menu stands in the middle of the page, with the same room on both sides. */
+    .pf-header-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.5rem; }
+    .pf-logo { justify-self: start; }
+    .pf-header-end { justify-self: end; }
   }
 
   .pf-owner { background: #2b1a40; color: #ffffff; font-size: 1.03rem; }

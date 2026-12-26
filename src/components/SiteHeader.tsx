@@ -91,11 +91,13 @@ export function SiteHeader() {
           <img src={logoLongWhite} alt="" className="pf-only-dark" />
         </Link>
         <nav className="pf-links" aria-label="Main">{links}</nav>
-        <a className="pf-resume" href={resume} target="_blank" rel="noopener noreferrer">Résumé</a>
-        <ThemeToggle />
-        <button type="button" className="pf-btn pf-menu-btn" aria-expanded={open} aria-controls="pf-menu" onClick={() => setOpen(!open)}>
-          <span className="pf-bars" aria-hidden="true"><i /><i /></span>{open ? "Close" : "Menu"}
-        </button>
+        <div className="pf-header-end">
+          <a className="pf-resume" href={resume} target="_blank" rel="noopener noreferrer">Résumé</a>
+          <ThemeToggle />
+          <button type="button" className="pf-btn pf-menu-btn" aria-expanded={open} aria-controls="pf-menu" onClick={() => setOpen(!open)}>
+            <span className="pf-bars" aria-hidden="true"><i /><i /></span>{open ? "Close" : "Menu"}
+          </button>
+        </div>
       </div>
       {/* Always here, so it can slide open and shut. Shut, nothing in it can be reached. */}
       <div className="pf-drawer" data-open={open} inert={!open}>
