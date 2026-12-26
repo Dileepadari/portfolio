@@ -60,7 +60,7 @@
     "react-hook-form": "^7.83.0",
     "react-markdown": "^10.1.0",
     "react-resizable-panels": "^2.1.9",
-    "react-router-dom": "^7.18.3",
+    "react-router-dom": "^7.18.8",
     "recharts": "^2.15.4",
     "rehype-highlight": "^7.0.2",
     "rehype-raw": "^7.0.0",
