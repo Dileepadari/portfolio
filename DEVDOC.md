@@ -281,7 +281,7 @@ other own source file carries a module docblock, per [docs/COMMENT_STYLE.md](./d
 
 Every route except `/` is code-split, which is what keeps the entry bundle inside the CI tripwire.
 
-In the menu, Projects, Writing and Contact always open their pages. Experience, Skills and Education
+In the menu, Projects, Writing and Contact always open their pages. Experience and Skills
 have no page of their own, so they go to that section of the home page from anywhere.
 
 Each page carries the theme of its section on the home page: squared paper for projects, a front page

@@ -22,11 +22,11 @@ import logoLongWhite from "@/assets/logo-long-white.png";
 import logoMark from "@/assets/logo-mark.png";
 import bundledResume from "@/assets/portfolio.pdf";
 
+/** What visitors look for first comes first. */
 const LINKS = [
+  ["Projects", "/projects"],
   ["Experience", "/#experience"],
   ["Skills", "/#skills"],
-  ["Projects", "/projects"],
-  ["Education", "/#education"],
   ["Writing", "/blog"],
   ["Contact", "/contact"],
 ] as const;
