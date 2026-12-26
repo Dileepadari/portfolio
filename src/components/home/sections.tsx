@@ -17,6 +17,7 @@ import { Clamp } from "./Clamp";
 import { DRAWINGS, GRASS, GROUND, ROSETTE, groundEdge } from "./drawings";
 import { SkillTree, isLit, type Lit } from "./SkillTree";
 import { ProjectPicture } from "@/components/ProjectPicture";
+import { useColumns } from "@/hooks/useColumns";
 import { useOwner } from "@/hooks/useOwner";
 import { useRows } from "@/hooks/useRows";
 import { useContactMessages } from "@/hooks/useManagement";
@@ -483,7 +484,8 @@ const winRow = (v: Values) => ({
   description: orNull(str(v, "description")), certificate_url: orNull(str(v, "certificate_url")),
 }) as Partial<Achievement>;
 
-const SHOWN_WINS = 4;
+/** How many to start with: whole rows only, so a row left half empty never looks like the end of the list. */
+const firstWins = (columns: number) => (columns === 1 ? 3 : columns === 2 ? 4 : columns);
 
 export function AchievementsSection() {
   const { editing } = useOwner();
@@ -491,8 +493,10 @@ export function AchievementsSection() {
   const rows = from.data;
   const save = useRows<Achievement>("achievements", rows, from.refetch);
   const [all, setAll] = useState(false);
+  const [grid, columns] = useColumns<HTMLDivElement>(4);
   if (!rows.length && !editing && !from.loading && !from.error) return null;
-  const shown = all || editing ? rows : rows.slice(0, SHOWN_WINS);
+  const first = firstWins(columns);
+  const shown = all || editing ? rows : rows.slice(0, first);
   return (
     <Section
       id="achievements" title="Achievements" className="pf-wins"
@@ -500,7 +504,7 @@ export function AchievementsSection() {
     >
       {!rows.length && (from.loading || from.error) ? <Waiting from={from} /> : (
         <div className="pf-wrap">
-          <div className="pf-medals">
+          <div className="pf-medals" ref={grid}>
             {shown.map((w, i) => {
               const title = plainText(w.title);
               const text = plainText(w.description);
@@ -529,8 +533,8 @@ export function AchievementsSection() {
               );
             })}
           </div>
-          {!editing && rows.length > SHOWN_WINS && (
-            <div className="pf-go-row pf-go-right"><GoButton open={all} onClick={() => setAll(!all)}>{all ? "Show fewer" : `See all ${rows.length} achievements`}</GoButton></div>
+          {!editing && rows.length > first && (
+            <div className="pf-go-row pf-go-right"><GoButton open={all} onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show ${rows.length - first} more ${rows.length - first === 1 ? "achievement" : "achievements"}`}</GoButton></div>
           )}
         </div>
       )}
