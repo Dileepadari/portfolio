@@ -515,7 +515,7 @@ export function AchievementsSection() {
                   <div>
                     <h3>{title}</h3>
                     <Clamp text={text} lines={3} about={title} />
-                    {w.certificate_url && <a href={w.certificate_url} target="_blank" rel="noopener noreferrer">See certificate<span className="sr-only"> for {title}</span></a>}
+                    {w.certificate_url && <a href={w.certificate_url} data-name={title} target="_blank" rel="noopener noreferrer">See certificate<span className="sr-only"> for {title}</span></a>}
                   </div>
                   <Editable
                     name={title} fields={WIN_FIELDS}

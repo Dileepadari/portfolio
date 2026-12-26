@@ -120,7 +120,7 @@ export function ProjectDetail() {
             </div>
             {cover && (
               <div className="pf-plan-cover">
-                <ThemedImage dark={project.hero_url} light={project.hero_url_light} alt={`${plainText(project.title)} cover`} eager />
+                <ThemedImage data-zoom="" dark={project.hero_url} light={project.hero_url_light} alt={`${plainText(project.title)} cover`} eager />
               </div>
             )}
             {block.length > 0 && (

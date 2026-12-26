@@ -19,6 +19,8 @@
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit"
   },
   "dependencies": {
+    "@completeos/auth-client": "*",
+    "@completeos/ui": "*",
     "@radix-ui/react-accordion": "^1.2.20",
     "@radix-ui/react-alert-dialog": "^1.1.23",
     "@radix-ui/react-aspect-ratio": "^1.1.15",
@@ -55,6 +57,7 @@
     "highlight.js": "^11.11.1",
     "input-otp": "^1.4.2",
     "lucide-react": "^0.462.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-hook-form": "^7.83.0",
@@ -67,9 +70,7 @@
     "rehype-sanitize": "^6.0.0",
     "remark-gfm": "^4.0.1",
     "sonner": "^1.7.4",
-    "tailwind-merge": "^2.6.1",
-    "@completeos/auth-client": "*",
-    "@completeos/ui": "*"
+    "tailwind-merge": "^2.6.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

@@ -74,7 +74,7 @@ export function BlogPostView() {
           <h1>{plainText(post.title)}</h1>
           {post.excerpt && <p>{plainText(post.excerpt)}</p>}
         </header>
-        {post.image_url && <img className="pf-story-pic" src={post.image_url} alt="" decoding="async" />}
+        {post.image_url && <img data-zoom className="pf-story-pic" src={post.image_url} alt="" decoding="async" />}
         <div className="pf-story">
           <aside>
             <b>{fullDate(post.created_at)}</b>

@@ -619,6 +619,34 @@
   }
 } }
 
+/* An image or a document, shown over the page. */
+.pf-preview-back { position: fixed; inset: 0; z-index: 60; background: rgb(20 12 32 / 0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.pf.pf-preview { position: fixed; inset: 0; z-index: 61; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); width: fit-content; min-width: min(100%, 24rem); max-width: 100%; margin: auto; background: var(--pf-card); color: var(--pf-ink); outline: none; overflow: hidden; }
+.pf-preview header { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem clamp(0.75rem, 2vw, 1.1rem); border-bottom: 1px solid color-mix(in srgb, var(--pf-ink) 18%, transparent); }
+.pf-preview header h2 { flex: 1; min-width: 0; margin: 0 0.5rem 0 0; font-size: clamp(1rem, 0.94rem + 0.3vw, 1.2rem); line-height: 1.25; font-weight: 700; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.pf-preview-body { overflow: auto; overscroll-behavior: contain; display: grid; align-content: safe center; justify-items: center; background: var(--pf-pale); }
+.pf-preview-body > img { display: block; max-width: 100%; max-height: calc(100dvh - 8rem); object-fit: contain; }
+.pf-preview-body > iframe { width: min(60rem, 100vw); height: 80dvh; border: 0; }
+.pf-preview-body[data-kind="pdf"] { width: min(62rem, 100vw); }
+.pf-preview-pages { display: grid; justify-items: center; gap: 0.75rem; width: 100%; }
+.pf-preview-page { position: relative; width: var(--width); max-width: 100%; }
+.pf-preview-page canvas { display: block; width: 100%; background: #ffffff; }
+.pf .pf-preview-page a, .pf-preview-page a { position: absolute; }
+.pf-preview-page a:hover { background: rgb(252 201 63 / 0.35); }
+/* Pressed to enlarge: wider than the window, and it scrolls both ways. */
+.pf-preview-body[data-big] { justify-items: start; }
+.pf-preview-body[data-big] > img { max-width: none; max-height: none; width: max(180%, 60rem); }
+.pf-preview-body[data-big] .pf-preview-pages { width: max-content; min-width: 100%; }
+.pf-preview-body[data-big] .pf-preview-page { width: max(calc(var(--width) * 1.6), 52rem); max-width: none; }
+.pf-preview-note { padding: 2.5rem 1.5rem; text-align: center; }
+.pf-preview-note .pf-cta { margin-top: 1rem; }
+.pf img[data-zoom], .pf .markdown-content img { cursor: zoom-in; }
+@media (min-width: 640px) {
+  .pf.pf-preview { height: fit-content; max-height: calc(100dvh - 3rem); max-width: calc(100vw - 3rem); border-radius: 18px; }
+  .pf-preview-body[data-kind="pdf"] { width: min(62rem, 100vw - 3rem); height: calc(100dvh - 8rem); }
+  .pf-preview-body > iframe { width: min(60rem, 100vw - 3rem); }
+}
+
 /* Things answer when they are touched. Quick and small, and off for anyone who asked for less motion. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
@@ -645,5 +673,6 @@
   .pf-prints { animation: pf-stand 0.8s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   .pf-print { transition: rotate 0.25s ease-out, scale 0.25s ease-out, box-shadow 0.25s; }
   .pf .pf-print:hover { rotate: 0deg; scale: 1.06; box-shadow: 0 14px 34px rgb(43 26 64 / 0.3); }
+  .pf-preview { animation: pf-stand 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   @keyframes pf-stand { from { opacity: 0; transform: translateY(36px); } }
 }

@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowUp } from "lucide-react";
 import { IconButton } from "@/components/home/Editable";
+import { Preview } from "@/components/Preview";
 import { OwnerBar, SiteHeader } from "@/components/SiteHeader";
 import { OwnerProvider, useOwner } from "@/hooks/useOwner";
 import { useSiteSettings } from "@/hooks/usePortfolioData";
@@ -62,6 +63,7 @@ export function Layout({ children }: LayoutProps) {
         <SiteHeader />
         {children}
         <Footer />
+        <Preview />
       </div>
     </OwnerProvider>
   );

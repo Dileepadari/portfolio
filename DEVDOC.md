@@ -309,6 +309,9 @@ the header. It recoloured only some of the page, so it was removed with the rede
 - **`Cover.tsx`** is the opening: the portrait (`assets/dileep-cover-*.webp`, cut out of its paper)
   under a greeting from `lib/greeting.ts`, by the visitor's own clock, and one of the owner's quotes.
   From 1180px up, `CoverPrints.tsx` tapes the first four home projects with a picture beside it.
+- **`components/Preview.tsx`** listens for clicks on any link to an image or a PDF, on every page, and shows
+  the file over the page. `lib/preview.ts` decides which links those are; add `data-out` to a link to leave
+  it alone. `PdfPages.tsx` draws PDFs with pdf.js, which is only downloaded when one is opened.
 - **`SkillTree.tsx`** hangs the skills on a tree. `lib/tech.ts` finds the logo for a name and works
   out where it hangs. Most common languages and tools have their logo there, and a page only downloads
   the ones it shows. To add another, put its SVG in `assets/tech`, plus a line in `NAMES` if people write

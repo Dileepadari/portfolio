@@ -141,6 +141,8 @@ Each image is its own device viewport, not a crop of the desktop layout.
 
 It opens on the portrait, under a good morning, afternoon or evening by the visitor's own clock and a quote. One card over the drawing says who, what and where to write, and what A, D and K stand for. Big screens also get four of the projects, as photo prints taped up on both sides.
 
+Certificates, the résumé and pictures open over the page, with buttons to enlarge, download or open them in a new tab.
+
 Below that, each section looks like what it is about: jobs are layers of ground, skills are the logos on a tree, projects are drawing sheets, education is a ruled notebook, achievements are medals, and contact is a letter. All of it is drawn from the rows in the database, so adding a job adds a layer and adding a group of skills grows a bough.
 
 ### Editable in place

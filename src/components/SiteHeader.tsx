@@ -91,7 +91,7 @@ export function SiteHeader() {
           <img src={logoLongWhite} alt="" className="pf-only-dark" />
         </Link>
         <nav className="pf-links" aria-label="Main">{links}</nav>
-        <a className="pf-resume" href={resume} target="_blank" rel="noopener noreferrer">Download résumé</a>
+        <a className="pf-resume" href={resume} target="_blank" rel="noopener noreferrer">Résumé</a>
         <ThemeToggle />
         <button type="button" className="pf-btn pf-menu-btn" aria-expanded={open} aria-controls="pf-menu" onClick={() => setOpen(!open)}>
           <span className="pf-bars" aria-hidden="true"><i /><i /></span>{open ? "Close" : "Menu"}
@@ -101,7 +101,7 @@ export function SiteHeader() {
       <div className="pf-drawer" data-open={open} inert={!open}>
         <nav id="pf-menu" className="pf-wrap pf-menu" aria-label="Main">
           {links}
-          <a href={resume} target="_blank" rel="noopener noreferrer">Download résumé</a>
+          <a href={resume} target="_blank" rel="noopener noreferrer">Résumé</a>
         </nav>
       </div>
     </header>
