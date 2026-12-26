@@ -310,7 +310,9 @@ the header. It recoloured only some of the page, so it was removed with the rede
   under a greeting from `lib/greeting.ts`, by the visitor's own clock, and one of the owner's quotes.
   From 1180px up, `CoverPrints.tsx` tapes the first four home projects with a picture beside it.
 - **`SkillTree.tsx`** hangs the skills on a tree. `lib/tech.ts` finds the logo for a name and works
-  out where it hangs. To add a logo, put its SVG in `assets/tech`; a skill's own `icon_url` wins over it.
+  out where it hangs. Most common languages and tools have their logo there, and a page only downloads
+  the ones it shows. To add another, put its SVG in `assets/tech`, plus a line in `NAMES` if people write
+  it another way; a skill's own `icon_url` wins over it.
 - **`sections.tsx`** has one component per table. A section with no rows is left out for visitors.
 - **`Editable.tsx`** is the pencil, the arrows and the form. It renders nothing unless
   `useOwner().editing` is true.

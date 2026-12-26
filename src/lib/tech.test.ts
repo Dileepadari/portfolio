@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TALL, hang, leafSize, logoFor, signFor } from "./tech";
+import { LOGOS, NAMES, TALL, hang, leafSize, logoFor, signFor } from "./tech";
 import { webAddress } from "./utils";
 
 describe("the skill tree", () => {
@@ -7,6 +7,17 @@ describe("the skill tree", () => {
     const file = (n: string) => logoFor(n)?.split("/").pop()?.split(/[.?-]/)[0];
     expect(["Java Script", "C", "C++", "Next.js", "Git & GitHub Actions", "Dynatrace & OpenTelemetry", "Deno / Edge Functions", "Arduino / IoT Sensors", "Joomla! CMS", "PM2"].map(file))
       .toEqual(["javascript", "c", "cplusplus", "nextjs", "githubactions", "dynatrace", "denojs", "arduino", "joomla", "pm2"]);
+  });
+  it("knows the common ones that are not on the tree yet", () => {
+    const file = (n: string) => logoFor(n)?.split("/").pop()?.replace(/\.svg.*$/, "");
+    const said = { Java: "java", "Core Java": "java", Go: "go", Golang: "go", "C#": "csharp", ".NET": "dot-net", "ASP.NET Core": "dotnetcore", "F#": "fsharp", R: "r", "Objective-C": "objectivec", Kotlin: "kotlin", Swift: "swift",
+      "React Native": "reactnative", SCSS: "sass", "Spring Boot": "spring", "Ruby on Rails": "rails", "Apache Kafka": "apachekafka", "Apache HTTP Server": "apache", "AWS Lambda": "amazonwebservices", GCP: "googlecloud", K8s: "kubernetes",
+      "SQL Server": "microsoftsqlserver", GitHub: "github", GitLab: "gitlab", "scikit-learn": "scikitlearn", "Visual Studio": "visualstudio", "Jupyter Notebook": "jupyter", Angular: "angular", "Android Studio": "androidstudio", PowerShell: "powershell" };
+    expect(Object.fromEntries(Object.keys(said).map((n) => [n, file(n)]))).toEqual(said);
+    for (const n of ["Data Processing", "Serverless", "Less is more", "Unity of command", "Nextcloud", "Critical Thinking"]) expect(file(n)).toBeUndefined();
+  });
+  it("only points at logos that are there", () => {
+    expect(NAMES.filter(([, file]) => !LOGOS[file]).map(([, file]) => file)).toEqual([]);
   });
   it("does not make up a logo for what is not a product", () => {
     for (const [name, sign] of [["SQL", "data"], ["REST APIs", "api"], ["Human-Centered Design (HCD)", "people"], ["Usability Testing & HCI", "test"], ["Design Thinking", "idea"]]) {
