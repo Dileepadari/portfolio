@@ -16,6 +16,8 @@ export interface HomeText {
   a: string;
   d: string;
   k: string;
+  /** One on each line, with who said it after a bar. One is picked for each visit. */
+  quotes: string;
   letterTitle: string;
   letterLine: string;
   /** Project id to the name of its drawing, for the ones picked by hand. */
@@ -29,6 +31,17 @@ export const HOME_DEFAULTS: HomeText = {
   a: "I study how people work before I change it.",
   d: "I plan and build the parts people use.",
   k: "I keep it running when nobody is looking.",
+  quotes: [
+    "Simplicity is prerequisite for reliability. | Edsger W. Dijkstra",
+    "The best way to predict the future is to invent it. | Alan Kay",
+    "What I cannot create, I do not understand. | Richard Feynman",
+    "Good design is as little design as possible. | Dieter Rams",
+    "Controlling complexity is the essence of computer programming. | Brian Kernighan",
+    "Talk is cheap. Show me the code. | Linus Torvalds",
+    "Make it work, make it right, make it fast. | Kent Beck",
+    "The details are not the details. They make the design. | Charles Eames",
+    "Premature optimization is the root of all evil. | Donald Knuth",
+  ].join("\n"),
   letterTitle: "What do you need taken on?",
   letterLine: "A job, a talk, or a problem nobody has claimed yet.",
   drawings: {},
@@ -37,6 +50,13 @@ export const HOME_DEFAULTS: HomeText = {
 export function homeText(saved: unknown): HomeText {
   const row = saved && typeof saved === "object" ? (saved as Partial<HomeText>) : {};
   return { ...HOME_DEFAULTS, ...row, drawings: { ...(row.drawings ?? {}) } };
+}
+
+/** One of the quotes, and who said it. Nothing when the list is empty. */
+export function pickQuote(lines: string, chance = Math.random()): { text: string; who: string } | null {
+  const all = lines.split("\n").map((l) => l.split("|").map((x) => x.trim())).filter(([text]) => text);
+  const one = all[Math.min(all.length - 1, Math.floor(chance * all.length))];
+  return one ? { text: one[0]!, who: one[1] ?? "" } : null;
 }
 
 /** Some fields hold a little HTML (a <br />). This is the text without it. */

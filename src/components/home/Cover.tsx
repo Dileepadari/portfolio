@@ -1,5 +1,5 @@
 /**
- * The opening: the portrait, with a greeting for the time of day behind it.
+ * The opening: the portrait, under a greeting for the time of day and a quote.
  *
  * The words keep one order at every size: who, what, where to find them, and
  * then the one thing to press. On a phone they sit on a pane of glass over the
@@ -9,27 +9,34 @@
  * @module home
  */
 
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import portrait from "@/assets/dileep-cover-1000.webp";
 import portraitSmall from "@/assets/dileep-cover-640.webp";
 import { greeting } from "@/lib/greeting";
+import { pickQuote } from "@/lib/homeContent";
 
-export function Cover({ name, line, github, linkedin, meanings, children }: {
+export function Cover({ name, line, github, linkedin, meanings, quotes, children }: {
   name: string;
   line: string;
   github?: string | null;
   linkedin?: string | null;
   meanings: { a: string; d: string; k: string };
+  quotes: string;
   /** The owner's pencil. */
   children?: ReactNode;
 }) {
-  // Read once, so it does not change under someone who is reading.
+  // Chosen once, so neither changes under someone who is reading.
   const [hello] = useState(() => greeting());
+  const [chance] = useState(() => Math.random());
+  const quote = useMemo(() => pickQuote(quotes, chance), [quotes, chance]);
   const sides = [["Ask", meanings.a], ["Design", meanings.d], ["Keep", meanings.k]].filter(([, what]) => what);
   return (
     <section className="pf-cover" aria-label="Introduction">
-      <p className={`pf-cover-word ${hello.includes(" ") ? "pf-cover-long" : ""}`}>{hello.split(" ").map((w) => <span key={w}>{w} </span>)}</p>
+      <div className="pf-cover-top">
+        <p className="pf-cover-word">{hello}</p>
+        {quote && <blockquote>{quote.text}{quote.who && <cite>{quote.who}</cite>}</blockquote>}
+      </div>
       <img className="pf-cover-me" src={portrait} srcSet={`${portraitSmall} 640w, ${portrait} 1000w`} sizes="(min-width: 860px) 44vw, 130vw"
         width="1000" height="983" alt={`A drawing of ${name}`} fetchPriority="high" decoding="async" />
       <div className="pf-wrap pf-cover-body">

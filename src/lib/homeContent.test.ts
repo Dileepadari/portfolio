@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Project, Skill } from "@/hooks/usePortfolioData";
 import {
-  HOME_DEFAULTS, drawingFor, groupSkills, homeProjects, homeText, monthYear, moved, orderWrites, planSkillGroup,
+  HOME_DEFAULTS, drawingFor, groupSkills, homeProjects, homeText, monthYear, moved, orderWrites, pickQuote, planSkillGroup,
   plainText, slugFrom, sourceName, splitList, topOrder,
 } from "./homeContent";
 
@@ -87,6 +87,13 @@ describe("words", () => {
     expect(homeText(undefined)).toEqual(HOME_DEFAULTS);
     expect(homeText("oops")).toEqual(HOME_DEFAULTS);
     expect(homeText({ line: "Hi" }).line).toBe("Hi");
+  });
+
+  it("picks a quote, with or without a name, and copes with none", () => {
+    const lines = "One. | Ada\n\n  Two.  \n";
+    expect([0, 0.99, 1].map((c) => pickQuote(lines, c))).toEqual([{ text: "One.", who: "Ada" }, { text: "Two.", who: "" }, { text: "Two.", who: "" }]);
+    expect(pickQuote(" \n")).toBeNull();
+    expect(HOME_DEFAULTS.quotes.split("\n").every((q) => /^[^|]+ \| [^|]+$/.test(q))).toBe(true);
   });
 
   it("reads the text out of saved HTML", () => {

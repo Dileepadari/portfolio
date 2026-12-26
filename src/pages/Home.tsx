@@ -31,6 +31,7 @@ const OPENING_FIELDS: Field[] = [
   { key: "a", label: "A is for ask", kind: "long", rows: 2 },
   { key: "d", label: "D is for design", kind: "long", rows: 2 },
   { key: "k", label: "K is for keep", kind: "long", rows: 2 },
+  { key: "quotes", label: "Quotes, one on each line, with who said it after a |. Each visit shows one.", kind: "long", rows: 6 },
 ];
 const ABOUT_FIELDS: Field[] = [
   { key: "avatar_url", label: "A photo for this part. The drawing is already on the cover, so it can stay empty.", kind: "image" },
@@ -153,10 +154,10 @@ export function Home() {
 
   return (
     <main className="pf">
-      <Cover name={name} line={text.line} github={info?.github} linkedin={info?.linkedin} meanings={text}>
+      <Cover name={name} line={text.line} github={info?.github} linkedin={info?.linkedin} meanings={text} quotes={text.quotes}>
         {info && (
-          <Editable name="the opening" fields={OPENING_FIELDS} values={{ name: info.name, line: text.line, a: text.a, d: text.d, k: text.k }}
-            onSave={(v) => saveBoth({ name: s(v, "name") }, { line: s(v, "line"), a: s(v, "a"), d: s(v, "d"), k: s(v, "k") }, "The opening is saved.")} />
+          <Editable name="the opening" fields={OPENING_FIELDS} values={{ name: info.name, line: text.line, a: text.a, d: text.d, k: text.k, quotes: text.quotes }}
+            onSave={(v) => saveBoth({ name: s(v, "name") }, { line: s(v, "line"), a: s(v, "a"), d: s(v, "d"), k: s(v, "k"), quotes: s(v, "quotes") }, "The opening is saved.")} />
         )}
       </Cover>
       {error && !info && (

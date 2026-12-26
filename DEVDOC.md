@@ -307,7 +307,7 @@ the header. It recoloured only some of the page, so it was removed with the rede
 `src/pages/Home.tsx` puts the sections in order; `src/components/home/` holds the pieces.
 
 - **`Cover.tsx`** is the opening: the portrait (`assets/dileep-cover-*.webp`, cut out of its paper)
-  and a greeting behind it, from `lib/greeting.ts` and the visitor's own clock.
+  under a greeting from `lib/greeting.ts`, by the visitor's own clock, and one of the owner's quotes.
 - **`SkillTree.tsx`** hangs the skills on a tree. `lib/tech.ts` finds the logo for a name and works
   out where it hangs. To add a logo, put its SVG in `assets/tech`; a skill's own `icon_url` wins over it.
 - **`sections.tsx`** has one component per table. A section with no rows is left out for visitors.
