@@ -182,35 +182,57 @@
   .pf-cover-card { display: grid; gap: 0.85rem; padding: 0.95rem 1.05rem 1.05rem; border-radius: 20px; background: color-mix(in srgb, var(--pf-page) 80%, transparent); box-shadow: 0 10px 34px rgb(43 26 64 / 0.16), inset 0 0 0 1px color-mix(in srgb, var(--pf-page) 70%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
   .pf .pf-cover-card h1 { font-size: clamp(1.3rem, 1.1rem + 1vw, 1.95rem); line-height: 1.12; letter-spacing: -0.03em; color: var(--pf-violet); }
   .pf-cover-who p { margin-top: 0.25rem; font-size: 0.96rem; line-height: 1.4; text-wrap: pretty; }
-  .pf-cover-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-  .pf-cover-links :is(.pf-btn, .pf-cta) { min-height: 42px; border-radius: 21px; font-size: 0.98rem; }
+  .pf-cover-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .pf-cover-links :is(.pf-btn, .pf-cta) { min-height: 42px; padding-inline: 0.5rem; border-radius: 21px; font-size: 0.98rem; }
   .pf-cover-links .pf-btn:only-of-type, .pf-cover-links .pf-cta { grid-column: 1 / -1; justify-content: center; }
   .pf-cover-sides { display: none; }
   /* While the owner is writing, the form has the room to itself. */
   .pf-cover:has(.pf-form) :is(.pf-cover-top, .pf-cover-me) { visibility: hidden; }
-  /* Cherry stands in this corner on a phone. */
-  @media (max-width: 639px) { .pf-cover-links .pf-cta { margin-right: 3.1rem; } }
+  /* Both sides of the drawing are cut off on a phone, so there it is the face that stands in the middle. */
+  @media (max-width: 639px) { .pf-cover-me { translate: -44% 0; } }
+  @media (max-width: 639px) and (max-height: 700px) { .pf-cover-me { bottom: calc(var(--tall) * 0.17); width: calc(var(--tall) * 0.62); } }
+  /* Cherry stands in the corner of the card. The button gives up as much room on the other side, so it stays in the middle. */
+  @media (max-width: 719px) { .pf-cover-links .pf-cta { margin-inline: var(--cherry, 3.2rem); } }
   @media (min-width: 640px) {
+    .pf-cover { --cherry: 7rem; }
+    .pf-cover-me { translate: -50% 0; }
     .pf-cover-top blockquote { display: block; margin: 0.5rem auto 0; font-size: clamp(0.95rem, 0.74rem + 0.58vw, 1.3rem); line-height: 1.35; font-weight: 500; text-wrap: balance; }
-    .pf-cover-top cite { margin-left: 0.6rem; font-style: normal; font-weight: 700; color: var(--pf-link); }
-    .pf-cover-me { bottom: calc(var(--tall) * 0.06); width: min(calc(var(--tall) * 0.63), 34rem); }
     .pf-cover-body { padding-bottom: 1.5rem; }
-    /* Leaves Cherry his corner on both sides, so it stays in the middle. */
-    .pf-cover-card { max-width: min(30rem, 100% - 11rem); margin-inline: auto; padding: 1.15rem 1.4rem 1.3rem; border-radius: 24px; }
+    .pf-cover-card { border-radius: 24px; }
     .pf-cover-who p { font-size: 1.03rem; }
     .pf-cover-card > :is(.pf-tools, .pf-form) { grid-column: 1 / -1; margin-top: 0; }
     .pf-cover-card:has(.pf-form) { max-width: 100%; }
   }
   @media (min-width: 720px) {
-    /* The drawing hangs just under the quote and is as big as leaves the chin clear of the card. */
+    /* The drawing hangs just under the quote. It is as big as leaves the chin clear of the card, and never wider than the card. */
     .pf-cover { --tall: clamp(700px, 100svh, 880px); }
-    .pf-cover-me { top: calc(var(--pf-head) + 8.7rem); bottom: auto; width: min(34rem, calc((var(--tall) - 29.5rem) / 0.62)); }
-    .pf-cover-card { grid-template-columns: minmax(0, 1fr) clamp(12.5rem, 27vw, 18.5rem); align-items: center; gap: 0.95rem clamp(1.4rem, 3vw, 2.5rem); max-width: min(60rem, 100% - 11rem); padding: 1.15rem clamp(1.3rem, 2vw, 1.6rem) 1.25rem; }
+    .pf-cover-me { top: calc(var(--pf-head) + 9.1rem); bottom: auto; width: min(33rem, 93.2vw - 12.5rem, calc((var(--tall) - 31.4rem) / 0.62)); -webkit-mask: none; mask: none; }
+    .pf-cover-card { grid-template-columns: minmax(0, 1fr) clamp(12.5rem, 27vw, 18.5rem); align-items: center; gap: 0.95rem clamp(1.4rem, 3vw, 2.5rem); max-width: min(60rem, 100% - 11rem); margin-inline: auto; padding: 1.15rem clamp(1.3rem, 2vw, 1.6rem) 1.25rem; }
     .pf-cover-sides { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: clamp(0.9rem, 2vw, 1.6rem); padding-top: 0.8rem; border-top: 1px solid color-mix(in srgb, var(--pf-ink) 22%, transparent); }
     .pf-cover-sides dt { font-weight: 800; color: var(--pf-violet); }
     .pf-cover-sides dd { font-size: 0.96rem; line-height: 1.35; }
   }
-  @media (min-width: 1080px) { .pf-cover-me { -webkit-mask: none; mask: none; } }
+  /* The prints around the portrait. The right side is the left side in a mirror. */
+  .pf-prints { --w: min(27rem, 47vw - 17rem, (var(--tall) - 35rem) / 0.73); position: absolute; top: calc(var(--pf-head) + 8.2rem); width: var(--w); height: calc(var(--w) * 0.98); }
+  .pf-prints-left { right: calc(50% + 16.2rem); }
+  .pf-prints-right { left: calc(50% + 16.2rem); }
+  .pf-prints > svg { position: absolute; top: calc(var(--w) * 0.04); width: 24%; fill: none; stroke: var(--pf-ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .pf-prints-left > svg { right: 6%; }
+  .pf-prints-right > svg { left: 6%; scale: -1 1; }
+  .pf .pf-print { position: absolute; width: 56%; padding: 0.45rem 0.45rem 0; border-radius: 4px; background: #ffffff; color: #2b1a40; box-shadow: 0 8px 22px rgb(43 26 64 / 0.2); text-decoration: none !important; }
+  .pf-print::before { content: ""; position: absolute; z-index: 1; top: -0.6rem; left: 50%; width: 4.2rem; height: 1.25rem; translate: -50% 0; rotate: -3deg; background: #fcc93fcc; }
+  .pf-print img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 2px; }
+  .pf-print span { display: block; padding: 0.4rem 0.2rem 0.5rem; overflow: hidden; font-weight: 700; font-size: 0.84rem; line-height: 1.2; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+  .pf-print:nth-of-type(1) { top: 3%; }
+  .pf-print:nth-of-type(2) { top: calc(var(--w) * 0.38 + 3.3rem); }
+  .pf-prints-left .pf-print:nth-of-type(1) { left: 0; rotate: -5deg; }
+  .pf-prints-left .pf-print:nth-of-type(2) { left: 34%; rotate: 4deg; }
+  .pf-prints-right .pf-print:nth-of-type(1) { right: 0; rotate: 5deg; }
+  .pf-prints-right .pf-print:nth-of-type(2) { right: 34%; rotate: -4deg; }
+  /* A short screen has room for one on each side. */
+  @media (max-height: 759px) { .pf-prints { --w: min(27rem, 47vw - 17rem); } .pf .pf-print:nth-of-type(2) { display: none; } .pf-print:nth-of-type(1) { top: 22%; } }
+  .pf-print:hover { z-index: 2; }
+  .pf-cover:has(.pf-form) .pf-prints { visibility: hidden; }
   .pf-pill { min-height: 48px; min-width: 56px; padding: 0 1.15rem; border: 1.5px solid var(--pf-ink); border-radius: 24px; background: var(--pf-card); font-weight: 700; cursor: pointer; white-space: nowrap; }
   .pf-pill[aria-pressed="true"] { background: var(--pf-solid); border-color: var(--pf-solid); color: var(--pf-on-solid); }
 
@@ -437,6 +459,7 @@
   }
 
   .pf-sheet-pic { width: 100%; aspect-ratio: 400 / 215; object-fit: cover; object-position: top; background: var(--pf-pale); }
+  .pf-sheet-pic[data-wide] { object-fit: contain; object-position: center; }
   .pf-sheet-link > div { display: flex; flex-direction: column; }
   .pf-sheet-foot { display: flex; align-items: center; gap: 0.5rem; margin-top: auto; padding-top: 0.6rem; min-height: 54px; }
   .pf-sheet-foot b { flex: 1; min-width: 0; }
@@ -619,5 +642,8 @@
   .pf-sheet:has(a:hover, .pf-sheet-pic:hover) { transform: translateY(-4px); box-shadow: 0 12px 26px rgb(43 26 64 / 0.16); }
   .pf-cover-top { animation: pf-stand 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   .pf-cover-me { animation: pf-stand 0.8s 0.12s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .pf-prints { animation: pf-stand 0.8s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .pf-print { transition: rotate 0.25s ease-out, scale 0.25s ease-out, box-shadow 0.25s; }
+  .pf .pf-print:hover { rotate: 0deg; scale: 1.06; box-shadow: 0 14px 34px rgb(43 26 64 / 0.3); }
   @keyframes pf-stand { from { opacity: 0; transform: translateY(36px); } }
 }

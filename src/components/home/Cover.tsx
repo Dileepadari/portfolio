@@ -13,6 +13,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import portrait from "@/assets/dileep-cover-1000.webp";
 import portraitSmall from "@/assets/dileep-cover-640.webp";
+import { CoverPrints } from "./CoverPrints";
 import { greeting } from "@/lib/greeting";
 import { pickQuote } from "@/lib/homeContent";
 
@@ -35,8 +36,9 @@ export function Cover({ name, line, github, linkedin, meanings, quotes, children
     <section className="pf-cover" aria-label="Introduction">
       <div className="pf-cover-top">
         <p className="pf-cover-word">{hello}</p>
-        {quote && <blockquote>{quote.text}{quote.who && <cite>{quote.who}</cite>}</blockquote>}
+        {quote && <blockquote>“{quote}”</blockquote>}
       </div>
+      <CoverPrints />
       <img className="pf-cover-me" src={portrait} srcSet={`${portraitSmall} 640w, ${portrait} 1000w`} sizes="(min-width: 860px) 44vw, 130vw"
         width="1000" height="983" alt={`A drawing of ${name}`} fetchPriority="high" decoding="async" />
       <div className="pf-wrap pf-cover-body">

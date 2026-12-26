@@ -19,5 +19,8 @@ export function ProjectPicture({ project: p, drawings }: { project: Project; dra
     const [shape, measure] = DRAWINGS[drawingFor(p, drawings)];
     return <svg aria-hidden="true" viewBox="0 0 400 190"><path d={shape} /><path className="pf-measure" d={measure} /></svg>;
   }
-  return <ThemedImage className="pf-sheet-pic" dark={dark} light={light} alt="" onError={() => setFailed(true)} />;
+  return <ThemedImage className="pf-sheet-pic" dark={dark} light={light} alt=""
+    // A banner loses its ends when it is cut to the frame, so it is shown whole.
+    onLoad={(e) => { const i = e.currentTarget; i.toggleAttribute("data-wide", i.naturalWidth > i.naturalHeight * 2.15); }}
+    onError={() => setFailed(true)} />;
 }

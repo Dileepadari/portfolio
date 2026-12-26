@@ -89,11 +89,9 @@ describe("words", () => {
     expect(homeText({ line: "Hi" }).line).toBe("Hi");
   });
 
-  it("picks a quote, with or without a name, and copes with none", () => {
-    const lines = "One. | Ada\n\n  Two.  \n";
-    expect([0, 0.99, 1].map((c) => pickQuote(lines, c))).toEqual([{ text: "One.", who: "Ada" }, { text: "Two.", who: "" }, { text: "Two.", who: "" }]);
+  it("picks a quote, and copes with none", () => {
+    expect([0, 0.99, 1].map((c) => pickQuote("One.\n\n  Two.  \n", c))).toEqual(["One.", "Two.", "Two."]);
     expect(pickQuote(" \n")).toBeNull();
-    expect(HOME_DEFAULTS.quotes.split("\n").every((q) => /^[^|]+ \| [^|]+$/.test(q))).toBe(true);
   });
 
   it("reads the text out of saved HTML", () => {

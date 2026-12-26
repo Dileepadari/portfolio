@@ -530,7 +530,7 @@ export function AchievementsSection() {
             })}
           </div>
           {!editing && rows.length > SHOWN_WINS && (
-            <div className="pf-go-row"><GoButton open={all} onClick={() => setAll(!all)}>{all ? "Show fewer" : `See all ${rows.length} achievements`}</GoButton></div>
+            <div className="pf-go-row pf-go-right"><GoButton open={all} onClick={() => setAll(!all)}>{all ? "Show fewer" : `See all ${rows.length} achievements`}</GoButton></div>
           )}
         </div>
       )}
@@ -595,7 +595,7 @@ export function WritingSection({ author }: { author: string }) {
             {rest.length > 0 && <div className="pf-column">{rest.map((p) => <Article key={p.id} post={p}>{tools(p)}</Article>)}</div>}
           </div>
         )}
-        {rows.length > 0 && <div className="pf-go-row"><GoLink to="/blog">{rows.length > SHOWN_POSTS ? `See all ${rows.length} articles` : "Open the writing page"}</GoLink></div>}
+        {rows.length > 0 && <div className="pf-go-row pf-go-right"><GoLink to="/blog">{rows.length > SHOWN_POSTS ? `See all ${rows.length} articles` : "Open the writing page"}</GoLink></div>}
       </div>
     </section>
   );

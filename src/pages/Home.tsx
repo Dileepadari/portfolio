@@ -31,7 +31,7 @@ const OPENING_FIELDS: Field[] = [
   { key: "a", label: "A is for ask", kind: "long", rows: 2 },
   { key: "d", label: "D is for design", kind: "long", rows: 2 },
   { key: "k", label: "K is for keep", kind: "long", rows: 2 },
-  { key: "quotes", label: "Short quotes, one on each line, with who said it after a |. Each visit shows one.", kind: "long", rows: 6 },
+  { key: "quotes", label: "Short quotes, one on each line. Each visit shows one.", kind: "long", rows: 6 },
 ];
 const ABOUT_FIELDS: Field[] = [
   { key: "avatar_url", label: "A photo for this part. The drawing is already on the cover, so it can stay empty.", kind: "image" },
