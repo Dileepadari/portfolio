@@ -7,8 +7,10 @@
  * @module app
  */
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { ArrowUp } from "lucide-react";
+import { IconButton } from "@/components/home/Editable";
 import { OwnerBar, SiteHeader } from "@/components/SiteHeader";
 import { OwnerProvider, useOwner } from "@/hooks/useOwner";
 import { useSiteSettings } from "@/hooks/usePortfolioData";
@@ -18,7 +20,20 @@ interface LayoutProps {
   children: React.ReactNode;
 }
 
+/** True once the page is long enough that getting back up takes some scrolling. */
+function useLongPage() {
+  const [long, setLong] = useState(false);
+  useEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+    const look = new ResizeObserver(() => setLong(document.documentElement.scrollHeight > window.innerHeight * 1.5));
+    look.observe(document.body);
+    return () => look.disconnect();
+  }, []);
+  return long;
+}
+
 function Footer() {
+  const long = useLongPage();
   const { settings } = useSiteSettings();
   const { isAdmin } = useOwner();
   return (
@@ -29,6 +44,7 @@ function Footer() {
         </span>
         <a href={settings.footer_github_url} target="_blank" rel="noopener noreferrer">Source code</a>
         {!isAdmin && <Link to="/auth">Owner sign in</Link>}
+        {long && <IconButton icon={ArrowUp} label="Back to top" onClick={() => window.scrollTo({ top: 0 })} />}
       </div>
     </footer>
   );

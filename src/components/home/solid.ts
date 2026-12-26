@@ -25,6 +25,8 @@ export interface RoomColors {
   shadows: [string, string, string];
   dark: [Vec, Vec, Vec];
   lit: [Vec, Vec, Vec];
+  /** A letter seen straight on, from its top to its foot. */
+  face: [string, string];
 }
 
 export const LIGHT_ROOM: RoomColors = {
@@ -32,6 +34,7 @@ export const LIGHT_ROOM: RoomColors = {
   shadows: ["#c9bce2", "#dacfec", "#b9a8d8"],
   dark: [[140, 116, 188], [214, 160, 78], [46, 23, 72]],
   lit: [[216, 203, 238], [252, 222, 162], [98, 62, 142]],
+  face: ["#64399a", "#3f2160"],
 };
 
 export const DARK_ROOM: RoomColors = {
@@ -39,10 +42,12 @@ export const DARK_ROOM: RoomColors = {
   shadows: ["#191126", "#140e1e", "#20162f"],
   dark: [[118, 94, 168], [196, 142, 62], [70, 44, 104]],
   lit: [[214, 200, 238], [250, 216, 150], [134, 98, 182]],
+  face: ["#eadffb", "#b797e6"],
 };
 
 const SHADOW_SIZE = 480;
 const SHADOW_PAD = 60;
+const FACE_SIZE = 1200;
 
 function nearLine(x: number, y: number, a: number, b: number, c: number, d: number, width: number) {
   const dx = c - a;
@@ -65,7 +70,7 @@ export const LETTERS: ((x: number, y: number) => boolean)[] = [
     const half = 0.5 - 0.3 * y;
     const a = Math.abs(x - 0.5);
     // The feet are wider than the top. Any thinner and the D loses a corner.
-    return a <= half && (a >= half - (0.37 - 0.19 * y) || (y > 0.2 && y < 0.42));
+    return a <= half && (a >= half - (0.37 - 0.19 * y) || (y > 0.2 && y < 0.42) || y > 0.8);
   },
   // K
   (x, y) =>
@@ -123,18 +128,38 @@ export function surfaceCells(n: number): Float32Array {
   return new Float32Array(cells);
 }
 
-function softShadow(letter: (x: number, y: number) => boolean, color: string) {
+function flatLetter(letter: (x: number, y: number) => boolean, size: number, colors?: [string, string]) {
   const c = document.createElement("canvas");
-  c.width = c.height = SHADOW_SIZE;
+  c.width = c.height = size;
   const g = c.getContext("2d")!;
-  for (let i = 0; i < SHADOW_SIZE; i++) {
+  if (colors) {
+    const down = g.createLinearGradient(0, 0, 0, size);
+    down.addColorStop(0, colors[0]);
+    down.addColorStop(1, colors[1]);
+    g.fillStyle = down;
+  }
+  for (let i = 0; i < size; i++) {
     let from = -1;
-    for (let j = 0; j <= SHADOW_SIZE; j++) {
-      const inside = j < SHADOW_SIZE && letter((i + 0.5) / SHADOW_SIZE, 1 - (j + 0.5) / SHADOW_SIZE);
+    for (let j = 0; j <= size; j++) {
+      const inside = j < size && letter((i + 0.5) / size, 1 - (j + 0.5) / size);
       if (inside && from < 0) from = j;
       if (!inside && from >= 0) { g.fillRect(i, from, 1, j - from); from = -1; }
     }
   }
+  return c;
+}
+
+const faces = new Map<string, HTMLCanvasElement>();
+
+function letterFace(l: number, colors: [string, string]) {
+  const key = `${l}:${colors[0]}`;
+  let c = faces.get(key);
+  if (!c) faces.set(key, (c = flatLetter(LETTERS[l], FACE_SIZE, colors)));
+  return c;
+}
+
+function softShadow(letter: (x: number, y: number) => boolean, color: string) {
+  const c = flatLetter(letter, SHADOW_SIZE);
   const out = document.createElement("canvas");
   out.width = out.height = SHADOW_SIZE + SHADOW_PAD * 2;
   const h = out.getContext("2d")!;
@@ -184,7 +209,7 @@ export function paintRoom(
   const H = canvas.height;
   const k = size;
 
-  const angle = (v: number) => (Math.min(89.6, Math.max(0.4, v)) * Math.PI) / 180;
+  const angle = (v: number) => (Math.min(89.9, Math.max(0.1, v)) * Math.PI) / 180;
   const ct = Math.cos(angle(yaw)), st = Math.sin(angle(yaw));
   const cp = Math.cos(angle(pitch)), sp = Math.sin(angle(pitch));
   const right: Vec = [ct, 0, -st];
@@ -234,6 +259,17 @@ export function paintRoom(
   wall(colors.walls[2], Z, X, s.shadows[2], [0, lo, 0], [1, lo, 0], [0, lo, 1]);
   g.setTransform(1, 0, 0, 1, 0, 0);
 
+  // Straight on, the walls of all three letters show at once and cut the one
+  // being looked at into bands. So over the last few degrees its own shape comes
+  // in on top, in one colour.
+  const fronts: [number, Vec, Vec, Vec][] = [
+    [toward[2], [0, 1, 1], [1, 1, 1], [0, 0, 1]],
+    [toward[0], [1, 1, 1], [1, 1, 0], [1, 0, 1]],
+    [toward[1], [0, 1, 0], [1, 1, 0], [0, 1, 1]],
+  ];
+  const awayFrom = (facing: number) => (Math.acos(Math.min(1, facing)) * 180) / Math.PI;
+  const settled = fronts.some(([facing]) => awayFrom(facing) < 0.3);
+
   const x0 = Math.max(0, Math.floor(cx - k * 1.4));
   const y0 = Math.max(0, Math.floor(cy - k * 1.4));
   const w = Math.min(W, Math.ceil(cx + k * 1.4)) - x0;
@@ -252,7 +288,8 @@ export function paintRoom(
   const dot = Math.ceil(((k * over) / n) * 1.5);
   const c = s.cells;
 
-  for (let i = 0; i < c.length; i += 7) {
+  // At rest the letter covers the solid, which would only show as a thin rim.
+  for (let i = settled ? c.length : 0; i < c.length; i += 7) {
     const nx = c[i + 4], ny = c[i + 5], nz = c[i + 6];
     const face = nx * toward[0] + ny * toward[1] + nz * toward[2];
     if (face < 0.02) continue;
@@ -282,4 +319,16 @@ export function paintRoom(
   og.putImageData(image, 0, 0);
   g.imageSmoothingQuality = "high";
   g.drawImage(scratch, x0, y0, w, h);
+
+  fronts.forEach(([facing, o, pa, pb], l) => {
+    const shown = Math.min(1, Math.max(0, (7 - awayFrom(facing)) / 6));
+    if (!shown) return;
+    const O = at(...o), A = at(...pa), B = at(...pb);
+    const m = FACE_SIZE;
+    g.globalAlpha = shown * shown * (3 - 2 * shown);
+    g.setTransform((A[0] - O[0]) / m, (A[1] - O[1]) / m, (B[0] - O[0]) / m, (B[1] - O[1]) / m, O[0], O[1]);
+    g.drawImage(letterFace(l, colors.face), 0, 0);
+    g.globalAlpha = 1;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  });
 }

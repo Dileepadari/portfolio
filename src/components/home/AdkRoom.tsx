@@ -17,6 +17,9 @@ const VIEWS = {
 } as const;
 type Side = keyof typeof VIEWS;
 
+/** How many degrees from a letter still counts as looking at it. */
+const NEAR = 14;
+
 const clamp = (v: number) => Math.min(90, Math.max(0, v));
 
 export function AdkRoom({
@@ -93,6 +96,17 @@ export function AdkRoom({
     frame.current = requestAnimationFrame(step);
   };
 
+  /** Let go close to a letter and it settles there. Anywhere else it stays put. */
+  const letGo = () => {
+    if (!hold.current) return;
+    hold.current = null;
+    const { yaw, pitch } = view.current;
+    const near = (Object.keys(VIEWS) as Side[]).find((k) =>
+      k !== "all" && Math.abs(VIEWS[k].pitch - pitch) < NEAR && (k === "k" || Math.abs(VIEWS[k].yaw - yaw) < NEAR));
+    if (near) turnTo(near);
+    else setSide("all");
+  };
+
   const caption = {
     all: "ADK, cut from one solid shape. Drag it around, or pick a letter to look from its side.",
     a: `A is for ask. ${meanings.a}`,
@@ -124,8 +138,8 @@ export function AdkRoom({
               cancelAnimationFrame(frame.current);
               frame.current = requestAnimationFrame(() => draw());
             }}
-            onPointerUp={() => { hold.current = null; }}
-            onPointerCancel={() => { hold.current = null; }}
+            onPointerUp={letGo}
+            onPointerCancel={letGo}
           />
           <div className="pf-turn-buttons">
             {(Object.keys(VIEWS) as Side[]).map((k) => (
