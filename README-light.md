@@ -68,7 +68,7 @@ dark mode is at **[README.md](./README.md)**.
 <table>
   <tr>
     <td width="33%" valign="top">
-      <img src="./docs/screenshots/light/01-profile.png" alt="Home page" loading="lazy">
+      <img src="./docs/screenshots/light/01-profile.png" alt="The cover, with a drawn portrait, a greeting for the time of day and photo prints of projects on both sides" loading="lazy">
       <p align="center"><b>Home</b><br><sub>Opens on the cover, then a section for each side of the work, all editable in place.</sub></p>
     </td>
     <td width="33%" valign="top">
